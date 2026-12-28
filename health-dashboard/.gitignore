@@ -1,0 +1,27 @@
+# Health data. None of this should ever be committed.
+apple_health_export/
+export.xml
+export_cda.xml
+*.gpx
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+backup-*/
+
+# Power BI keeps a copy of the loaded data in .pbi/cache.abf and in .pbix files
+.pbi/
+*.pbix
+*.pbit
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local settings
+.env
+.streamlit/secrets.toml
+
+*.zip

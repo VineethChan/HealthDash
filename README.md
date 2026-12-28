@@ -25,14 +25,14 @@ You only need to do this once. You'll need an internet connection.
 
 Python is the free program that runs HealthDash. Go to [python.org/downloads](https://www.python.org/downloads/), click the download button, open the downloaded file and follow the instructions.
 
-### 2. Download HealthDash
+### 2. Download and unzip HealthDash
 
-At the top of this GitHub page, click the green **Code** button, then **Download ZIP**.
+At the top of this GitHub page, click the green **Code** button, then **Download ZIP**. The download is a ZIP file, and you need to unzip it before HealthDash will work.
 
 - **Mac:** double-click the ZIP in your Downloads folder.
-- **Windows:** right-click the ZIP and choose **Extract All**.
+- **Windows:** right-click the ZIP and choose **Extract All**. Double-clicking only shows you what's inside without unzipping it.
 
-Open the unzipped folder until you see a folder called `health-dashboard`, and open that too. It has a file called `requirements.txt` in it. The rest of this guide uses this `health-dashboard` folder. You can ignore `health-dashboard-github.zip`, which is another copy of the same project.
+Open the unzipped folder until you see a folder called `health-dashboard`, and open that too. It has a file called `requirements.txt` in it. The rest of this guide uses this `health-dashboard` folder. You can ignore `health-dashboard-github.zip`, which is another copy of the same project. If you downloaded only that file, unzip it the same way.
 
 ### 3. Open a terminal in that folder
 
@@ -84,9 +84,10 @@ To open it again later, repeat step 3 and run only the second command.
 ## Use your own Apple Health data
 
 1. On your iPhone, open the Health app and tap your profile picture. Choose **Export All Health Data**. This can take a few minutes.
-2. Send the ZIP file to your computer, for example with AirDrop or a cloud drive, and unzip it.
-3. Find the folder called `apple_health_export` and move it into your `health-dashboard` folder.
-4. Open a terminal in the `health-dashboard` folder, as in step 3 above, and run these commands. Large exports can take several minutes.
+2. Send the exported file to your computer, for example with AirDrop or a cloud drive. It's a ZIP file too, usually called `export.zip`.
+3. Unzip it the same way you unzipped HealthDash. HealthDash can't read the export while it's still zipped.
+4. Find the unzipped folder called `apple_health_export` and move it into your `health-dashboard` folder.
+5. Open a terminal in the `health-dashboard` folder, as in step 3 above, and run these commands. Large exports can take several minutes.
 
 **Mac**
 
@@ -128,7 +129,7 @@ Your export can include years of health records and maps of where you've exercis
 | What you see | What to do |
 |--------------|------------|
 | `python3` or `py` isn't found | Install Python (step 1), then close the terminal and open a new one |
-| `No such file or directory` or `cannot find the path` | The terminal is probably in the wrong folder. Repeat step 3, then step 4 if you haven't done it yet |
+| `No such file or directory` or `cannot find the path` | Check that you've unzipped both HealthDash and your health export. If you have, the terminal is probably in the wrong folder. Repeat step 3, then step 4 if you haven't done it yet |
 | `No module named ...` | Run the second command in step 4 again |
 | `health_daily.csv` or `health.duckdb` is missing | Run the `run_pipeline.py` command before opening the dashboard |
 | The browser says it can't connect | Check that the terminal is still open, then run the dashboard command again |

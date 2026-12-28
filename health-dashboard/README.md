@@ -8,7 +8,7 @@ This project turns an Apple Health export into a dashboard of sleep, activity an
 
 ## Quick start
 
-You need Python 3.9 or newer. In the project folder, run:
+You need Python 3.9 or newer. If you downloaded the project from GitHub as a ZIP, unzip it first. Then, in the unzipped project folder, run:
 
 ```bash
 pip install -r requirements.txt
@@ -37,23 +37,14 @@ This tells the Power BI project where your data folder is. Open `powerbi/HealthD
 
 To set the folder by hand, go to **Transform data > Edit parameters** and enter the full path of `data\processed\`, including the last backslash.
 
-The report has four pages:
-
-| Page | Contents |
-|------|----------|
-| Overview | 30-day averages against your goals, how often you met them, missing days, insights |
-| Trends | Daily values and 30-day averages for sleep, steps, resting heart rate and weight |
-| Patterns | Sleep and steps by month and by weekday |
-| Model | Actual and predicted resting heart rate, with the model's error |
-
-The date range and the watch-gap setting carry across pages. Goals are set on the Overview page.
+The report is one scrolling page laid out like the Streamlit dashboard, with the same filters, numbers and charts. The filters sit at the top left and scroll with the page, and goals are dropdowns instead of sliders. The accuracy details for the estimates are only in Streamlit.
 
 Before you commit changes to the report, run `python setup_powerbi.py --reset` to take your folder path back out.
 
 ## Using your own Apple Health data
 
 1. On your iPhone, open the Health app, tap your profile picture and choose **Export All Health Data**.
-2. Send the zip to your computer and unzip it. The file you need is `apple_health_export/export.xml`.
+2. Send the exported ZIP to your computer and unzip it. The parser can't read it while it's zipped. The file you need is `apple_health_export/export.xml`.
 3. Parse it and run the pipeline without `--sample`:
 
 ```bash
@@ -90,6 +81,8 @@ Then refresh Power BI or reload the Streamlit page.
 The database has two tables: `dim_day`, with one row per calendar day and its flags, and `fact_daily`, with that day's values. To look at it directly, run `python db_queries.py`, or `duckdb data/processed/health.duckdb < queries.sql` if you have the DuckDB command line tool.
 
 ### Missing and duplicate data
+
+When the selected dates have no data for a stat, both dashboards say so and move that stat to the end of its section. In Power BI the empty chart keeps its space, with the message in its title.
 
 Resting heart rate and HRV come only from the watch. A day counts as worn when at least 8 different hours have heart rate samples, and on other days those two metrics are left blank. Steps and sleep are kept, since the phone can record them too.
 

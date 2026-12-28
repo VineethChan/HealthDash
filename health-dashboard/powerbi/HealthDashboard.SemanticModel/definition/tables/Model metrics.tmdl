@@ -11,9 +11,29 @@ table 'Model metrics'
 		lineageTag: 7ac0e900-3352-5507-a915-dffbf55e151e
 
 	/// Positive means the model beats always guessing the average
-	measure 'Change vs baseline' = DIVIDE([Baseline error (bpm)] - [Model error (bpm)], [Baseline error (bpm)])
+	measure 'Change vs baseline' = MAX('Model metrics'[Improvement])
 		formatString: +0%;-0%;0%
 		lineageTag: 0c5e5035-1768-5147-805b-a4ec29e814bb
+
+	measure 'Model MAE text' = IF(ISBLANK([Model error (bpm)]), "No data", FORMAT([Model error (bpm)], "0.00") & " bpm")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 282b3c5b-c771-5228-832c-a76cc53d435c
+
+	measure 'Baseline MAE text' = IF(ISBLANK([Baseline error (bpm)]), "No data", FORMAT([Baseline error (bpm)], "0.00") & " bpm")
+		isHidden
+		displayFolder: Layout
+		lineageTag: c2a1d959-0147-5713-8fae-0d639a5b69d6
+
+	measure 'MAE improvement text' = IF(ISBLANK([Model error (bpm)]), "No data", FORMAT([Change vs baseline], "0%"))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 134cc93d-536c-587f-b7bf-2882e61ac924
+
+	measure 'Model chart title' = "Resting heart rate: actual vs. model estimate" & IF(ISBLANK([Actual resting HR]), ": no data in this date range", "")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 04119c71-9939-5266-9a6f-1c3ea44fa60a
 
 	column 'Model MAE'
 		dataType: double
@@ -35,6 +55,16 @@ table 'Model metrics'
 
 		annotation SummarizationSetBy = User
 
+	column Improvement
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: 6cec1b0d-4790-5c39-9a99-8fe28adf6dba
+		summarizeBy: none
+		sourceColumn: Improvement
+
+		annotation SummarizationSetBy = User
+
 	partition 'Model metrics' = m
 		mode: import
 		source =
@@ -42,8 +72,8 @@ table 'Model metrics'
 				    File = try Binary.Buffer(File.Contents(DataFolder & "model_metrics.json")) otherwise null,
 				    Rows = if File = null
 				        then {}
-				        else let Metrics = Json.Document(File) in {{Metrics[model_mae], Metrics[base_mae]}},
-				    Result = #table(type table [Model MAE = number, Baseline MAE = number], Rows)
+				        else let Metrics = Json.Document(File) in {{Metrics[model_mae], Metrics[base_mae], Metrics[mae_improvement_pct] / 100}},
+				    Result = #table(type table [Model MAE = number, Baseline MAE = number, Improvement = number], Rows)
 				in
 				    Result
 

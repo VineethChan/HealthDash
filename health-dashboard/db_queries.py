@@ -70,7 +70,7 @@ def monthly_trend(start=None, end=None, estimated=False):
 
 def goal_hit_rate(metric, goal, above=True, start=None, end=None,
                   estimated=False):
-    """% of days meeting a goal for a metric, computed in SQL.
+    """% of days meeting a goal for a metric, or None if no day has data.
 
     `metric` is validated against a whitelist so it can be interpolated as a
     column name safely (identifiers can't be passed as bound parameters).
@@ -95,7 +95,7 @@ def goal_hit_rate(metric, goal, above=True, start=None, end=None,
     """
     result = _run(sql, {"goal": goal, "start": start, "end": end})
     value = result["pct"].iloc[0]
-    return float(value) if pd.notna(value) else 0.0
+    return float(value) if pd.notna(value) else None
 
 
 if __name__ == "__main__":
@@ -103,5 +103,7 @@ if __name__ == "__main__":
     print(avg_by_weekday().to_string(index=False))
     print("\nFirst 3 months of the monthly trend:")
     print(monthly_trend().head(3).to_string(index=False))
-    print(f"\n% days meeting 8h sleep goal: {goal_hit_rate('sleep_hours', 8.0):.1f}%")
-    print(f"% days meeting 10k step goal: {goal_hit_rate('steps', 10000):.1f}%")
+    print()
+    for label, metric, goal in [("8h sleep", "sleep_hours", 8.0), ("10k step", "steps", 10000)]:
+        rate = goal_hit_rate(metric, goal)
+        print(f"% days meeting {label} goal: " + ("no data" if rate is None else f"{rate:.1f}%"))

@@ -43,7 +43,7 @@ def load_data():
 def metric_card(col, label, value, unit, goal=None):
     """Show a KPI; if a goal is set, show the gap to that goal."""
     if pd.isna(value):
-        col.metric(label, "no data")
+        col.metric(label, "No data")
         return
     display = f"{value:,.0f} {unit}" if value >= 100 else f"{value:,.1f} {unit}"
     delta = None
@@ -51,6 +51,25 @@ def metric_card(col, label, value, unit, goal=None):
         gap = value - goal
         delta = f"{gap:+,.1f} vs goal"
     col.metric(label, display, delta)
+
+
+def data_first(items, has_data):
+    """Same order, but with the items that have no data moved to the end."""
+    return sorted(items, key=lambda item: not has_data(item))
+
+
+def show_charts(charts):
+    """Lay charts out two per row, given (name, has data, function that draws it).
+
+    Charts with no data go last, as a short message in place of the chart.
+    """
+    for i, (name, has_data, draw) in enumerate(data_first(charts, lambda c: c[1])):
+        if i % 2 == 0:
+            row = st.columns(2)
+        if has_data:
+            row[i % 2].plotly_chart(draw())
+        else:
+            row[i % 2].info(f"**{name}:** no data in this date range")
 
 
 def trend_chart(df, metric, title, color, estimated=False):
@@ -150,11 +169,28 @@ goal_exercise = st.sidebar.slider("Exercise goal (min/day)", 0, 90, 30, 5)
 # ----------------------------------------------------------------------
 st.subheader("Recent averages (last 30 days in range) vs your goals")
 recent = (view[view["valid_day"]] if "valid_day" in view.columns else view).tail(30)
-c1, c2, c3, c4 = st.columns(4)
-metric_card(c1, "Avg sleep", recent["sleep_hours"].mean(), "h", goal_sleep)
-metric_card(c2, "Avg steps", recent[col("steps")].mean(), "", goal_steps)
-metric_card(c3, "Avg exercise", recent[col("exercise_minutes")].mean(), "min", goal_exercise)
-metric_card(c4, "Avg resting HR", recent[col("resting_heart_rate")].mean(), "bpm")
+kpis = [
+    ("Avg sleep", recent["sleep_hours"].mean(), "h", goal_sleep),
+    ("Avg steps", recent[col("steps")].mean(), "", goal_steps),
+    ("Avg exercise", recent[col("exercise_minutes")].mean(), "min", goal_exercise),
+    ("Avg resting HR", recent[col("resting_heart_rate")].mean(), "bpm", None),
+]
+for column, kpi in zip(st.columns(4), data_first(kpis, lambda k: pd.notna(k[1]))):
+    metric_card(column, *kpi)
+
+# Say which stats are empty, since they have been moved to the end
+stats = {"sleep": "sleep_hours", "steps": col("steps"), "exercise": col("exercise_minutes"),
+         "resting heart rate": col("resting_heart_rate"), "weight": "weight_lb"}
+in_kpis = ["sleep", "steps", "exercise", "resting heart rate"]
+empty = [name for name, c in stats.items() if view[c].isna().all()]
+not_recent = [name for name in in_kpis if name not in empty and recent[stats[name]].isna().all()]
+messages = []
+if empty:
+    messages.append(f"No data in this date range: {', '.join(empty)}.")
+if not_recent:
+    messages.append(f"No data in the last 30 days of this range: {', '.join(not_recent)}.")
+if messages:
+    st.warning(" ".join(messages) + " Anything without data is shown last.")
 
 # Date bounds of the current view, passed to the SQL queries below
 start_iso = view["date"].min().strftime("%Y-%m-%d")
@@ -164,17 +200,17 @@ end_iso = view["date"].max().strftime("%Y-%m-%d")
 # Gap analysis: % of days that met each goal (computed in SQL)
 # ----------------------------------------------------------------------
 st.subheader("How often you hit your goals")
-g1, g2, g3 = st.columns(3)
-
-sleep_rate = dbq.goal_hit_rate("sleep_hours", goal_sleep, start=start_iso, end=end_iso)
-steps_rate = dbq.goal_hit_rate("steps", goal_steps, start=start_iso, end=end_iso,
-                               estimated=show_est)
-exercise_rate = dbq.goal_hit_rate("exercise_minutes", goal_exercise, start=start_iso, end=end_iso,
-                                  estimated=show_est)
-
-g1.metric("Days meeting sleep goal", f"{sleep_rate:.0f}%")
-g2.metric("Days meeting steps goal", f"{steps_rate:.0f}%")
-g3.metric("Days meeting exercise goal", f"{exercise_rate:.0f}%")
+rates = [
+    ("Days meeting sleep goal",
+     dbq.goal_hit_rate("sleep_hours", goal_sleep, start=start_iso, end=end_iso)),
+    ("Days meeting steps goal",
+     dbq.goal_hit_rate("steps", goal_steps, start=start_iso, end=end_iso, estimated=show_est)),
+    ("Days meeting exercise goal",
+     dbq.goal_hit_rate("exercise_minutes", goal_exercise, start=start_iso, end=end_iso,
+                       estimated=show_est)),
+]
+for column, (label, rate) in zip(st.columns(3), data_first(rates, lambda r: r[1] is not None)):
+    column.metric(label, "No data" if rate is None else f"{rate:.0f}%")
 
 # Say what's missing or excluded in this range
 gap_days = int(view["is_gap"].sum()) if "is_gap" in view.columns else 0
@@ -223,38 +259,45 @@ if show_est:
 # Trend charts
 # ----------------------------------------------------------------------
 st.subheader("Trends")
-row1c1, row1c2 = st.columns(2)
-row1c1.plotly_chart(trend_chart(view, "sleep_hours", "Sleep (hours)", "#6366f1"))
-row1c2.plotly_chart(trend_chart(view, "steps", "Steps", "#10b981", show_est))
-
-row2c1, row2c2 = st.columns(2)
-row2c1.plotly_chart(trend_chart(view, "resting_heart_rate", "Resting heart rate (bpm)", "#ef4444", show_est))
-row2c2.plotly_chart(trend_chart(view, "weight_lb", "Weight (lb)", "#f59e0b"))
+trends = [("sleep_hours", "Sleep (hours)", "#6366f1", False),
+          ("steps", "Steps", "#10b981", show_est),
+          ("resting_heart_rate", "Resting heart rate (bpm)", "#ef4444", show_est),
+          ("weight_lb", "Weight (lb)", "#f59e0b", False)]
+show_charts([
+    (title, view[col(metric)].notna().any(),
+     lambda metric=metric, title=title, color=color, est=est:
+         trend_chart(view, metric, title, color, est))
+    for metric, title, color, est in trends
+])
 
 # ----------------------------------------------------------------------
 # Monthly trend (SQL GROUP BY month)
 # ----------------------------------------------------------------------
 st.subheader("Monthly averages")
 monthly = dbq.monthly_trend(start=start_iso, end=end_iso, estimated=show_est)
-if not monthly.empty:
-    m1, m2 = st.columns(2)
-    m1.plotly_chart(px.line(monthly, x="month", y="avg_sleep_hours",
-                            title="Avg sleep by month (hours)", markers=True,
-                            color_discrete_sequence=["#6366f1"]).update_layout(height=300, xaxis_title=None, yaxis_title=None))
-    m2.plotly_chart(px.line(monthly, x="month", y="avg_steps",
-                            title="Avg steps by month", markers=True,
-                            color_discrete_sequence=["#10b981"]).update_layout(height=300, xaxis_title=None, yaxis_title=None))
+show_charts([
+    (title, monthly[y].notna().any(),
+     lambda y=y, title=title, color=color:
+         px.line(monthly, x="month", y=y, title=title, markers=True,
+                 color_discrete_sequence=[color])
+           .update_layout(height=300, xaxis_title=None, yaxis_title=None))
+    for y, title, color in [("avg_sleep_hours", "Avg sleep by month (hours)", "#6366f1"),
+                            ("avg_steps", "Avg steps by month", "#10b981")]
+])
 
 # ----------------------------------------------------------------------
 # Weekday breakdown (SQL GROUP BY weekday)
 # ----------------------------------------------------------------------
 st.subheader("Averages by weekday")
 by_day = dbq.avg_by_weekday(start=start_iso, end=end_iso, estimated=show_est)
-p1, p2 = st.columns(2)
-p1.plotly_chart(px.bar(by_day, x="weekday", y="avg_sleep_hours", title="Avg sleep by weekday (hours)",
-                       color_discrete_sequence=["#6366f1"]).update_layout(height=300, xaxis_title=None, yaxis_title=None))
-p2.plotly_chart(px.bar(by_day, x="weekday", y="avg_steps", title="Avg steps by weekday",
-                       color_discrete_sequence=["#10b981"]).update_layout(height=300, xaxis_title=None, yaxis_title=None))
+show_charts([
+    (title, by_day[y].notna().any(),
+     lambda y=y, title=title, color=color:
+         px.bar(by_day, x="weekday", y=y, title=title, color_discrete_sequence=[color])
+           .update_layout(height=300, xaxis_title=None, yaxis_title=None))
+    for y, title, color in [("avg_sleep_hours", "Avg sleep by weekday (hours)", "#6366f1"),
+                            ("avg_steps", "Avg steps by weekday", "#10b981")]
+])
 
 # ----------------------------------------------------------------------
 # Predictive model: resting heart rate estimated from recent behavior
@@ -278,15 +321,18 @@ if os.path.exists(PREDICTIONS):
     pmask = (preds["date"].dt.date >= view["date"].min().date()) & \
             (preds["date"].dt.date <= view["date"].max().date())
     pv = preds.loc[pmask]
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=pv["date"], y=pv["actual"], mode="markers",
-                             marker=dict(size=3, color="#ef4444", opacity=0.3), name="actual"))
-    fig.add_trace(go.Scatter(x=pv["date"], y=pv["predicted"], mode="lines",
-                             line=dict(color="#111827", width=2), name="predicted"))
-    fig.update_layout(title="Resting heart rate: actual vs. model estimate", height=320,
-                      margin=dict(l=10, r=10, t=40, b=10),
-                      legend=dict(orientation="h", yanchor="top", y=-0.12, x=0))
-    st.plotly_chart(fig)
+    if pv.empty:
+        st.info("**Resting heart rate model:** no data in this date range")
+    else:
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=pv["date"], y=pv["actual"], mode="markers",
+                                 marker=dict(size=3, color="#ef4444", opacity=0.3), name="actual"))
+        fig.add_trace(go.Scatter(x=pv["date"], y=pv["predicted"], mode="lines",
+                                 line=dict(color="#111827", width=2), name="predicted"))
+        fig.update_layout(title="Resting heart rate: actual vs. model estimate", height=320,
+                          margin=dict(l=10, r=10, t=40, b=10),
+                          legend=dict(orientation="h", yanchor="top", y=-0.12, x=0))
+        st.plotly_chart(fig)
 
 st.caption("Daily charts read the cleaned CSV. Goal rates, monthly and weekday averages are SQL "
            "queries against DuckDB.")

@@ -99,54 +99,33 @@ table Daily
 		displayFolder: Last 30 days
 		lineageTag: d9a0095d-36e3-501f-80fa-d15cce3b4778
 
-	measure 'Sleep vs goal' =
-			VAR Recent = [Avg sleep last 30]
-			RETURN
-			    IF(ISBLANK(Recent), "no data", FORMAT(Recent - [Sleep goal value], "+0.0;-0.0;0.0") & " vs goal")
-		displayFolder: Last 30 days
-		lineageTag: 2120ad5a-0f4d-5117-bfbb-3168bf1f66ff
-
-	measure 'Steps vs goal' =
-			VAR Recent = [Avg steps last 30]
-			RETURN
-			    IF(ISBLANK(Recent), "no data", FORMAT(Recent - [Steps goal value], "+#,0;-#,0;0") & " vs goal")
-		displayFolder: Last 30 days
-		lineageTag: 5415e151-0d96-5edc-a29a-da3967608051
-
-	measure 'Exercise vs goal' =
-			VAR Recent = [Avg exercise last 30]
-			RETURN
-			    IF(ISBLANK(Recent), "no data", FORMAT(Recent - [Exercise goal value], "+0.0;-0.0;0.0") & " vs goal")
-		displayFolder: Last 30 days
-		lineageTag: 5f4a6990-c89f-5f85-a5d7-8495509ad993
-
 	measure 'Days meeting sleep goal' =
-			VAR Days =
+			VAR ValidDays =
 			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Sleep hours]))
-			VAR Goal = [Sleep goal value]
+			VAR GoalValue = [Sleep goal value]
 			RETURN
-			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Sleep hours] >= Goal)) + 0, COUNTROWS(Days))
+			    DIVIDE(COUNTROWS(FILTER(ValidDays, 'Daily'[Sleep hours] >= GoalValue)) + 0, COUNTROWS(ValidDays))
 		formatString: 0%
 		displayFolder: Goals
 		lineageTag: d1be5adf-2a57-5677-a5e3-dab74182a703
 
 	measure 'Days meeting steps goal (recorded)' =
-			VAR Days =
+			VAR ValidDays =
 			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Steps recorded]))
-			VAR Goal = [Steps goal value]
+			VAR GoalValue = [Steps goal value]
 			RETURN
-			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Steps recorded] >= Goal)) + 0, COUNTROWS(Days))
+			    DIVIDE(COUNTROWS(FILTER(ValidDays, 'Daily'[Steps recorded] >= GoalValue)) + 0, COUNTROWS(ValidDays))
 		isHidden
 		formatString: 0%
 		displayFolder: Goals
 		lineageTag: 4ecedb99-fcb3-58b4-9d93-da8113df3492
 
 	measure 'Days meeting steps goal (estimates)' =
-			VAR Days =
+			VAR ValidDays =
 			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Steps with estimates]))
-			VAR Goal = [Steps goal value]
+			VAR GoalValue = [Steps goal value]
 			RETURN
-			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Steps with estimates] >= Goal)) + 0, COUNTROWS(Days))
+			    DIVIDE(COUNTROWS(FILTER(ValidDays, 'Daily'[Steps with estimates] >= GoalValue)) + 0, COUNTROWS(ValidDays))
 		isHidden
 		formatString: 0%
 		displayFolder: Goals
@@ -158,22 +137,22 @@ table Daily
 		lineageTag: 41b53f9f-a296-5fad-ac84-59c474b09ccb
 
 	measure 'Days meeting exercise goal (recorded)' =
-			VAR Days =
+			VAR ValidDays =
 			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Exercise recorded]))
-			VAR Goal = [Exercise goal value]
+			VAR GoalValue = [Exercise goal value]
 			RETURN
-			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Exercise recorded] >= Goal)) + 0, COUNTROWS(Days))
+			    DIVIDE(COUNTROWS(FILTER(ValidDays, 'Daily'[Exercise recorded] >= GoalValue)) + 0, COUNTROWS(ValidDays))
 		isHidden
 		formatString: 0%
 		displayFolder: Goals
 		lineageTag: 8818b668-2c17-5a60-bf2c-7275a69783c9
 
 	measure 'Days meeting exercise goal (estimates)' =
-			VAR Days =
+			VAR ValidDays =
 			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Exercise with estimates]))
-			VAR Goal = [Exercise goal value]
+			VAR GoalValue = [Exercise goal value]
 			RETURN
-			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Exercise with estimates] >= Goal)) + 0, COUNTROWS(Days))
+			    DIVIDE(COUNTROWS(FILTER(ValidDays, 'Daily'[Exercise with estimates] >= GoalValue)) + 0, COUNTROWS(ValidDays))
 		isHidden
 		formatString: 0%
 		displayFolder: Goals
@@ -183,6 +162,471 @@ table Daily
 		formatString: 0%
 		displayFolder: Goals
 		lineageTag: 2e3e9799-063e-5ba6-92d8-1eb4548ef6eb
+
+	measure 'Sleep has data' = CALCULATE(COUNT('Daily'[Sleep hours]), ALLSELECTED('Daily')) > 0
+		isHidden
+		displayFolder: Has data
+		lineageTag: bc3de034-42f7-5041-b7ad-a82dc2259f8e
+
+	measure 'Steps has data' = IF([Use estimates], CALCULATE(COUNT('Daily'[Steps with estimates]), ALLSELECTED('Daily')), CALCULATE(COUNT('Daily'[Steps recorded]), ALLSELECTED('Daily'))) > 0
+		isHidden
+		displayFolder: Has data
+		lineageTag: 9598d5d4-43b5-5051-8f97-9d0817bdf1ad
+
+	measure 'Exercise has data' = IF([Use estimates], CALCULATE(COUNT('Daily'[Exercise with estimates]), ALLSELECTED('Daily')), CALCULATE(COUNT('Daily'[Exercise recorded]), ALLSELECTED('Daily'))) > 0
+		isHidden
+		displayFolder: Has data
+		lineageTag: c87169ef-62f1-5297-9f3b-ff4e2d6eacca
+
+	measure 'Resting HR has data' = IF([Use estimates], CALCULATE(COUNT('Daily'[Resting HR with estimates]), ALLSELECTED('Daily')), CALCULATE(COUNT('Daily'[Resting HR recorded]), ALLSELECTED('Daily'))) > 0
+		isHidden
+		displayFolder: Has data
+		lineageTag: e3b02c04-8482-52bd-9554-3a840b763cfe
+
+	measure 'Weight has data' = CALCULATE(COUNT('Daily'[Weight lb]), ALLSELECTED('Daily')) > 0
+		isHidden
+		displayFolder: Has data
+		lineageTag: 3b935c74-d237-52e4-9a70-f9c72c7872ff
+
+	measure 'Sleep has recent data' = NOT ISBLANK([Avg sleep last 30])
+		isHidden
+		displayFolder: Has data
+		lineageTag: 12973d8f-bd30-5cb5-a008-7b124be310a5
+
+	measure 'Steps has recent data' = NOT ISBLANK([Avg steps last 30])
+		isHidden
+		displayFolder: Has data
+		lineageTag: adf45bc0-14c2-5d3a-bc07-d4586498e67f
+
+	measure 'Exercise has recent data' = NOT ISBLANK([Avg exercise last 30])
+		isHidden
+		displayFolder: Has data
+		lineageTag: 0c76f079-4a83-51ca-b62c-dc684caec2f4
+
+	measure 'Resting HR has recent data' = NOT ISBLANK([Avg resting HR last 30])
+		isHidden
+		displayFolder: Has data
+		lineageTag: b5efc0a4-3d81-5af4-aa4b-730247c9dfad
+
+	measure 'Goal rate sleep has data' = NOT ISBLANK([Days meeting sleep goal])
+		isHidden
+		displayFolder: Has data
+		lineageTag: ec8f2fcc-6758-5b3b-9f95-59588296a1ad
+
+	measure 'Goal rate steps has data' = NOT ISBLANK([Days meeting steps goal])
+		isHidden
+		displayFolder: Has data
+		lineageTag: 5f88d053-047f-53b6-8241-9e3c73fd7f7c
+
+	measure 'Goal rate exercise has data' = NOT ISBLANK([Days meeting exercise goal])
+		isHidden
+		displayFolder: Has data
+		lineageTag: 37bd4413-4a17-5ec9-8587-1e5f48d4d52a
+
+	measure 'KPI position Sleep' =
+			IF(
+			    [Sleep has recent data],
+			    IF([Sleep has recent data], 1, 0),
+			    IF([Sleep has recent data], 1, 0) + IF([Steps has recent data], 1, 0) + IF([Exercise has recent data], 1, 0) + IF([Resting HR has recent data], 1, 0) + IF([Sleep has recent data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 2dd43d40-b9e1-58aa-890f-7d15bd9d2721
+
+	measure 'KPI position Steps' =
+			IF(
+			    [Steps has recent data],
+			    IF([Sleep has recent data], 1, 0) + IF([Steps has recent data], 1, 0),
+			    IF([Sleep has recent data], 1, 0) + IF([Steps has recent data], 1, 0) + IF([Exercise has recent data], 1, 0) + IF([Resting HR has recent data], 1, 0) + IF([Sleep has recent data], 0, 1) + IF([Steps has recent data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 89d01ed5-7f16-5271-af94-aefda7a219eb
+
+	measure 'KPI position Exercise' =
+			IF(
+			    [Exercise has recent data],
+			    IF([Sleep has recent data], 1, 0) + IF([Steps has recent data], 1, 0) + IF([Exercise has recent data], 1, 0),
+			    IF([Sleep has recent data], 1, 0) + IF([Steps has recent data], 1, 0) + IF([Exercise has recent data], 1, 0) + IF([Resting HR has recent data], 1, 0) + IF([Sleep has recent data], 0, 1) + IF([Steps has recent data], 0, 1) + IF([Exercise has recent data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 162789e4-4f94-524e-9e3c-8a7d31fc5f75
+
+	measure 'KPI position Resting HR' =
+			IF(
+			    [Resting HR has recent data],
+			    IF([Sleep has recent data], 1, 0) + IF([Steps has recent data], 1, 0) + IF([Exercise has recent data], 1, 0) + IF([Resting HR has recent data], 1, 0),
+			    IF([Sleep has recent data], 1, 0) + IF([Steps has recent data], 1, 0) + IF([Exercise has recent data], 1, 0) + IF([Resting HR has recent data], 1, 0) + IF([Sleep has recent data], 0, 1) + IF([Steps has recent data], 0, 1) + IF([Exercise has recent data], 0, 1) + IF([Resting HR has recent data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 4f317274-8c34-5d84-9528-33aa079c090f
+
+	measure 'Goal position sleep' =
+			IF(
+			    [Goal rate sleep has data],
+			    IF([Goal rate sleep has data], 1, 0),
+			    IF([Goal rate sleep has data], 1, 0) + IF([Goal rate steps has data], 1, 0) + IF([Goal rate exercise has data], 1, 0) + IF([Goal rate sleep has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 5fceca36-5ea3-5a24-aee9-8d9ca4ce066c
+
+	measure 'Goal position steps' =
+			IF(
+			    [Goal rate steps has data],
+			    IF([Goal rate sleep has data], 1, 0) + IF([Goal rate steps has data], 1, 0),
+			    IF([Goal rate sleep has data], 1, 0) + IF([Goal rate steps has data], 1, 0) + IF([Goal rate exercise has data], 1, 0) + IF([Goal rate sleep has data], 0, 1) + IF([Goal rate steps has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 2c1fa1aa-6864-59c0-9a8f-8671b9e8c235
+
+	measure 'Goal position exercise' =
+			IF(
+			    [Goal rate exercise has data],
+			    IF([Goal rate sleep has data], 1, 0) + IF([Goal rate steps has data], 1, 0) + IF([Goal rate exercise has data], 1, 0),
+			    IF([Goal rate sleep has data], 1, 0) + IF([Goal rate steps has data], 1, 0) + IF([Goal rate exercise has data], 1, 0) + IF([Goal rate sleep has data], 0, 1) + IF([Goal rate steps has data], 0, 1) + IF([Goal rate exercise has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: cfe1ffc0-9721-5d50-8d0d-df4cc7fadc97
+
+	measure 'Trend position Sleep' =
+			IF(
+			    [Sleep has data],
+			    IF([Sleep has data], 1, 0),
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Resting HR has data], 1, 0) + IF([Weight has data], 1, 0) + IF([Sleep has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 7863ff03-f0ec-57b4-95bf-2d6819903314
+
+	measure 'Trend position Steps' =
+			IF(
+			    [Steps has data],
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0),
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Resting HR has data], 1, 0) + IF([Weight has data], 1, 0) + IF([Sleep has data], 0, 1) + IF([Steps has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 0447b96e-1dba-5d68-bd1b-913595f15ff8
+
+	measure 'Trend position Resting HR' =
+			IF(
+			    [Resting HR has data],
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Resting HR has data], 1, 0),
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Resting HR has data], 1, 0) + IF([Weight has data], 1, 0) + IF([Sleep has data], 0, 1) + IF([Steps has data], 0, 1) + IF([Resting HR has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 3cafc755-c671-5c42-9d1b-c553b1bb1a4c
+
+	measure 'Trend position Weight' =
+			IF(
+			    [Weight has data],
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Resting HR has data], 1, 0) + IF([Weight has data], 1, 0),
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Resting HR has data], 1, 0) + IF([Weight has data], 1, 0) + IF([Sleep has data], 0, 1) + IF([Steps has data], 0, 1) + IF([Resting HR has data], 0, 1) + IF([Weight has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: c0350c6c-41de-5435-b0f0-e0b374df4f41
+
+	measure 'Pair position Sleep' =
+			IF(
+			    [Sleep has data],
+			    IF([Sleep has data], 1, 0),
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Sleep has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: c3e045d9-966a-5a2b-9ef4-d3eb5d699563
+
+	measure 'Pair position Steps' =
+			IF(
+			    [Steps has data],
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0),
+			    IF([Sleep has data], 1, 0) + IF([Steps has data], 1, 0) + IF([Sleep has data], 0, 1) + IF([Steps has data], 0, 1)
+			)
+		isHidden
+		formatString: 0
+		displayFolder: Layout
+		lineageTag: 3e0b6d0d-d77b-5022-85e6-6165536d4b11
+
+	measure 'KPI 1 title' =
+			SWITCH(
+			    1,
+			    [KPI position Sleep], "Avg sleep",
+			    [KPI position Steps], "Avg steps",
+			    [KPI position Exercise], "Avg exercise",
+			    [KPI position Resting HR], "Avg resting HR"
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 036f332d-a5fd-56cf-9a91-a11d3af85bf0
+
+	measure 'KPI 1 value' =
+			SWITCH(
+			    1,
+			    [KPI position Sleep], IF([Sleep has recent data], IF([Avg sleep last 30] >= 100, FORMAT([Avg sleep last 30], "#,0"), FORMAT([Avg sleep last 30], "0.0")) & " h", "No data"),
+			    [KPI position Steps], IF([Steps has recent data], IF([Avg steps last 30] >= 100, FORMAT([Avg steps last 30], "#,0"), FORMAT([Avg steps last 30], "0.0")), "No data"),
+			    [KPI position Exercise], IF([Exercise has recent data], IF([Avg exercise last 30] >= 100, FORMAT([Avg exercise last 30], "#,0"), FORMAT([Avg exercise last 30], "0.0")) & " min", "No data"),
+			    [KPI position Resting HR], IF([Resting HR has recent data], IF([Avg resting HR last 30] >= 100, FORMAT([Avg resting HR last 30], "#,0"), FORMAT([Avg resting HR last 30], "0.0")) & " bpm", "No data")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: c5ff964b-846a-553e-9426-31648eb589f7
+
+	measure 'KPI 1 gap' =
+			SWITCH(
+			    1,
+			    [KPI position Sleep], IF([Sleep has recent data], [Avg sleep last 30] - [Sleep goal value]),
+			    [KPI position Steps], IF([Steps has recent data], [Avg steps last 30] - [Steps goal value]),
+			    [KPI position Exercise], IF([Exercise has recent data], [Avg exercise last 30] - [Exercise goal value]),
+			    [KPI position Resting HR], BLANK()
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: b0021e18-60a7-5a02-8c73-05e500e23a1c
+
+	measure 'KPI 1 gap text' =
+			VAR Gap = [KPI 1 gap]
+			RETURN
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 0c20fa21-e5ca-5548-943d-64a1c9811d84
+
+	measure 'KPI 1 gap color' = IF([KPI 1 gap] >= 0, "#158237", "#BD4043")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 61d4d3c1-b314-5f14-befb-f612a6625cde
+
+	measure 'KPI 2 title' =
+			SWITCH(
+			    2,
+			    [KPI position Sleep], "Avg sleep",
+			    [KPI position Steps], "Avg steps",
+			    [KPI position Exercise], "Avg exercise",
+			    [KPI position Resting HR], "Avg resting HR"
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 6476e577-4545-574d-849e-828e9b7ede16
+
+	measure 'KPI 2 value' =
+			SWITCH(
+			    2,
+			    [KPI position Sleep], IF([Sleep has recent data], IF([Avg sleep last 30] >= 100, FORMAT([Avg sleep last 30], "#,0"), FORMAT([Avg sleep last 30], "0.0")) & " h", "No data"),
+			    [KPI position Steps], IF([Steps has recent data], IF([Avg steps last 30] >= 100, FORMAT([Avg steps last 30], "#,0"), FORMAT([Avg steps last 30], "0.0")), "No data"),
+			    [KPI position Exercise], IF([Exercise has recent data], IF([Avg exercise last 30] >= 100, FORMAT([Avg exercise last 30], "#,0"), FORMAT([Avg exercise last 30], "0.0")) & " min", "No data"),
+			    [KPI position Resting HR], IF([Resting HR has recent data], IF([Avg resting HR last 30] >= 100, FORMAT([Avg resting HR last 30], "#,0"), FORMAT([Avg resting HR last 30], "0.0")) & " bpm", "No data")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: a7509e0d-c6dc-55d4-b75e-3c9c06a591b8
+
+	measure 'KPI 2 gap' =
+			SWITCH(
+			    2,
+			    [KPI position Sleep], IF([Sleep has recent data], [Avg sleep last 30] - [Sleep goal value]),
+			    [KPI position Steps], IF([Steps has recent data], [Avg steps last 30] - [Steps goal value]),
+			    [KPI position Exercise], IF([Exercise has recent data], [Avg exercise last 30] - [Exercise goal value]),
+			    [KPI position Resting HR], BLANK()
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: a02721c8-c983-5bce-8fdf-c3b6b9a0002e
+
+	measure 'KPI 2 gap text' =
+			VAR Gap = [KPI 2 gap]
+			RETURN
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 40c709bd-09ee-536a-875c-72fb78a6cd0a
+
+	measure 'KPI 2 gap color' = IF([KPI 2 gap] >= 0, "#158237", "#BD4043")
+		isHidden
+		displayFolder: Layout
+		lineageTag: ba58d710-8c34-58be-a1ef-3b70f43f9f46
+
+	measure 'KPI 3 title' =
+			SWITCH(
+			    3,
+			    [KPI position Sleep], "Avg sleep",
+			    [KPI position Steps], "Avg steps",
+			    [KPI position Exercise], "Avg exercise",
+			    [KPI position Resting HR], "Avg resting HR"
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 24351b41-4008-5d70-a40c-9736ea495a7c
+
+	measure 'KPI 3 value' =
+			SWITCH(
+			    3,
+			    [KPI position Sleep], IF([Sleep has recent data], IF([Avg sleep last 30] >= 100, FORMAT([Avg sleep last 30], "#,0"), FORMAT([Avg sleep last 30], "0.0")) & " h", "No data"),
+			    [KPI position Steps], IF([Steps has recent data], IF([Avg steps last 30] >= 100, FORMAT([Avg steps last 30], "#,0"), FORMAT([Avg steps last 30], "0.0")), "No data"),
+			    [KPI position Exercise], IF([Exercise has recent data], IF([Avg exercise last 30] >= 100, FORMAT([Avg exercise last 30], "#,0"), FORMAT([Avg exercise last 30], "0.0")) & " min", "No data"),
+			    [KPI position Resting HR], IF([Resting HR has recent data], IF([Avg resting HR last 30] >= 100, FORMAT([Avg resting HR last 30], "#,0"), FORMAT([Avg resting HR last 30], "0.0")) & " bpm", "No data")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: f38003ed-f75c-556a-b26f-304030ed91de
+
+	measure 'KPI 3 gap' =
+			SWITCH(
+			    3,
+			    [KPI position Sleep], IF([Sleep has recent data], [Avg sleep last 30] - [Sleep goal value]),
+			    [KPI position Steps], IF([Steps has recent data], [Avg steps last 30] - [Steps goal value]),
+			    [KPI position Exercise], IF([Exercise has recent data], [Avg exercise last 30] - [Exercise goal value]),
+			    [KPI position Resting HR], BLANK()
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: ef9f4abb-bf77-512d-8286-23ce3a4847af
+
+	measure 'KPI 3 gap text' =
+			VAR Gap = [KPI 3 gap]
+			RETURN
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 98b0bc19-411b-519a-b892-2ff8fe4db05a
+
+	measure 'KPI 3 gap color' = IF([KPI 3 gap] >= 0, "#158237", "#BD4043")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 3e803650-66e2-5e12-b03d-37dbae78796d
+
+	measure 'KPI 4 title' =
+			SWITCH(
+			    4,
+			    [KPI position Sleep], "Avg sleep",
+			    [KPI position Steps], "Avg steps",
+			    [KPI position Exercise], "Avg exercise",
+			    [KPI position Resting HR], "Avg resting HR"
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 9b2611b3-7eb3-5fd7-ba81-12be099eeffc
+
+	measure 'KPI 4 value' =
+			SWITCH(
+			    4,
+			    [KPI position Sleep], IF([Sleep has recent data], IF([Avg sleep last 30] >= 100, FORMAT([Avg sleep last 30], "#,0"), FORMAT([Avg sleep last 30], "0.0")) & " h", "No data"),
+			    [KPI position Steps], IF([Steps has recent data], IF([Avg steps last 30] >= 100, FORMAT([Avg steps last 30], "#,0"), FORMAT([Avg steps last 30], "0.0")), "No data"),
+			    [KPI position Exercise], IF([Exercise has recent data], IF([Avg exercise last 30] >= 100, FORMAT([Avg exercise last 30], "#,0"), FORMAT([Avg exercise last 30], "0.0")) & " min", "No data"),
+			    [KPI position Resting HR], IF([Resting HR has recent data], IF([Avg resting HR last 30] >= 100, FORMAT([Avg resting HR last 30], "#,0"), FORMAT([Avg resting HR last 30], "0.0")) & " bpm", "No data")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 51b17737-a301-54a6-9545-927653b71b64
+
+	measure 'KPI 4 gap' =
+			SWITCH(
+			    4,
+			    [KPI position Sleep], IF([Sleep has recent data], [Avg sleep last 30] - [Sleep goal value]),
+			    [KPI position Steps], IF([Steps has recent data], [Avg steps last 30] - [Steps goal value]),
+			    [KPI position Exercise], IF([Exercise has recent data], [Avg exercise last 30] - [Exercise goal value]),
+			    [KPI position Resting HR], BLANK()
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: d342aac1-ce41-51e2-b535-f65f36f5ebc6
+
+	measure 'KPI 4 gap text' =
+			VAR Gap = [KPI 4 gap]
+			RETURN
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+		isHidden
+		displayFolder: Layout
+		lineageTag: ddeaf2b2-ffda-5331-bbcb-38c3ec8dcd2c
+
+	measure 'KPI 4 gap color' = IF([KPI 4 gap] >= 0, "#158237", "#BD4043")
+		isHidden
+		displayFolder: Layout
+		lineageTag: 72907238-6b76-54e9-84f5-0d9ab648a4a7
+
+	measure 'Goal 1 title' =
+			SWITCH(
+			    1,
+			    [Goal position sleep], "Days meeting sleep goal",
+			    [Goal position steps], "Days meeting steps goal",
+			    [Goal position exercise], "Days meeting exercise goal"
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 3cc5f3c3-2811-5d93-9b30-c37af4626ef0
+
+	measure 'Goal 1 value' =
+			SWITCH(
+			    1,
+			    [Goal position sleep], IF([Goal rate sleep has data], FORMAT([Days meeting sleep goal], "0%"), "No data"),
+			    [Goal position steps], IF([Goal rate steps has data], FORMAT([Days meeting steps goal], "0%"), "No data"),
+			    [Goal position exercise], IF([Goal rate exercise has data], FORMAT([Days meeting exercise goal], "0%"), "No data")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 0520709f-faaa-5464-8c2e-cf95fc699df0
+
+	measure 'Goal 2 title' =
+			SWITCH(
+			    2,
+			    [Goal position sleep], "Days meeting sleep goal",
+			    [Goal position steps], "Days meeting steps goal",
+			    [Goal position exercise], "Days meeting exercise goal"
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: b7cdfa09-87e2-566b-83a8-f8d7220e6d95
+
+	measure 'Goal 2 value' =
+			SWITCH(
+			    2,
+			    [Goal position sleep], IF([Goal rate sleep has data], FORMAT([Days meeting sleep goal], "0%"), "No data"),
+			    [Goal position steps], IF([Goal rate steps has data], FORMAT([Days meeting steps goal], "0%"), "No data"),
+			    [Goal position exercise], IF([Goal rate exercise has data], FORMAT([Days meeting exercise goal], "0%"), "No data")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 21e48636-d6e1-5d79-8f3b-8a8365cf2c0a
+
+	measure 'Goal 3 title' =
+			SWITCH(
+			    3,
+			    [Goal position sleep], "Days meeting sleep goal",
+			    [Goal position steps], "Days meeting steps goal",
+			    [Goal position exercise], "Days meeting exercise goal"
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 6938a1de-0c1a-5dc4-84dc-2324d9be24ce
+
+	measure 'Goal 3 value' =
+			SWITCH(
+			    3,
+			    [Goal position sleep], IF([Goal rate sleep has data], FORMAT([Days meeting sleep goal], "0%"), "No data"),
+			    [Goal position steps], IF([Goal rate steps has data], FORMAT([Days meeting steps goal], "0%"), "No data"),
+			    [Goal position exercise], IF([Goal rate exercise has data], FORMAT([Days meeting exercise goal], "0%"), "No data")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: d822b8e5-6f1e-50d9-907e-4f01ad46db4f
 
 	measure 'Sleep daily' = AVERAGE('Daily'[Sleep hours])
 		formatString: 0.0
@@ -194,20 +638,48 @@ table Daily
 		displayFolder: Trends
 		lineageTag: d81ad605-271b-50ba-91e3-0f2d55626fd8
 
-	measure 'Steps daily' = IF([Use estimates], AVERAGE('Daily'[Steps with estimates]), AVERAGE('Daily'[Steps recorded]))
+	measure 'Steps daily' =
+			IF(
+			    [Use estimates],
+			    CALCULATE(AVERAGE('Daily'[Steps recorded]), KEEPFILTERS('Daily'[Steps estimated] = FALSE())),
+			    AVERAGE('Daily'[Steps recorded])
+			)
 		formatString: #,0
 		displayFolder: Trends
 		lineageTag: 9fa1c1c1-8d23-5160-905b-b31fcfc3bdbc
+
+	measure 'Steps daily with estimate' =
+			IF(
+			    [Use estimates],
+			    CALCULATE(AVERAGE('Daily'[Steps with estimates]), KEEPFILTERS('Daily'[Steps estimated] = TRUE()))
+			)
+		formatString: #,0
+		displayFolder: Trends
+		lineageTag: 2cd1e9d0-96d1-5e0d-a1d5-66c0f26592a7
 
 	measure 'Steps 30-day avg' = IF([Use estimates], AVERAGE('Daily'[Steps with estimates 30d]), AVERAGE('Daily'[Steps recorded 30d]))
 		formatString: #,0
 		displayFolder: Trends
 		lineageTag: 44f9ccbf-6ec9-5358-9d32-45f08d3d8dc9
 
-	measure 'Resting HR daily' = IF([Use estimates], AVERAGE('Daily'[Resting HR with estimates]), AVERAGE('Daily'[Resting HR recorded]))
-		formatString: 0
+	measure 'Resting HR daily' =
+			IF(
+			    [Use estimates],
+			    CALCULATE(AVERAGE('Daily'[Resting HR recorded]), KEEPFILTERS('Daily'[Resting HR estimated] = FALSE())),
+			    AVERAGE('Daily'[Resting HR recorded])
+			)
+		formatString: 0.0
 		displayFolder: Trends
 		lineageTag: 76b10836-f71c-56b3-8428-ee659cf3dc8d
+
+	measure 'Resting HR daily with estimate' =
+			IF(
+			    [Use estimates],
+			    CALCULATE(AVERAGE('Daily'[Resting HR with estimates]), KEEPFILTERS('Daily'[Resting HR estimated] = TRUE()))
+			)
+		formatString: 0.0
+		displayFolder: Trends
+		lineageTag: 17e6e511-f31e-55a3-b296-446c370e8b54
 
 	measure 'Resting HR 30-day avg' = IF([Use estimates], AVERAGE('Daily'[Resting HR with estimates 30d]), AVERAGE('Daily'[Resting HR recorded 30d]))
 		formatString: 0.0
@@ -224,30 +696,370 @@ table Daily
 		displayFolder: Trends
 		lineageTag: 47baa616-81cd-5799-9527-f899cdbc2023
 
-	measure 'Days in range' = COUNTROWS('Daily') + 0
-		formatString: #,0
-		displayFolder: Data completeness
-		lineageTag: e7b769ac-9ace-5f3a-913e-33dc885067a8
+	measure 'Trend 1 title' =
+			SWITCH(
+			    1,
+			    [Trend position Sleep], "Sleep (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Trend position Steps], "Steps" & IF([Steps has data], "", ": no data in this date range"),
+			    [Trend position Resting HR], "Resting heart rate (bpm)" & IF([Resting HR has data], "", ": no data in this date range"),
+			    [Trend position Weight], "Weight (lb)" & IF([Weight has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 1506e016-96b5-534e-9306-cd03b6745144
 
-	measure 'Days with no data' = COUNTROWS(FILTER('Daily', 'Daily'[No data])) + 0
-		formatString: #,0
-		displayFolder: Data completeness
-		lineageTag: 361b0745-f557-543c-a8cf-411df35c068f
+	measure 'Trend 1 Sleep daily' = IF([Trend position Sleep] = 1, ROUND([Sleep daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: f1cf5828-279b-50e5-8a27-f4887e8474f9
 
-	measure 'Low-wear days' = COUNTROWS(FILTER('Daily', NOT 'Daily'[Watch worn])) + 0
-		formatString: #,0
-		displayFolder: Data completeness
-		lineageTag: b7683a00-4c2d-520f-9256-f9d67368580d
+	measure 'Trend 1 Sleep 30-day avg' = IF([Trend position Sleep] = 1, ROUND([Sleep 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 822f5bdf-0bcd-5b7b-94c1-b3dde51bdfa3
 
-	measure 'Days excluded by hand' = COUNTROWS(FILTER('Daily', 'Daily'[Excluded])) + 0
-		formatString: #,0
-		displayFolder: Data completeness
-		lineageTag: e7eeb341-9d80-5257-b161-5c3b422df07a
+	measure 'Trend 1 Steps daily' = IF([Trend position Steps] = 1, ROUND([Steps daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: a4031028-1732-5f8c-9540-33f347a2d257
 
-	measure 'Days with estimated steps' = IF([Use estimates], COUNTROWS(FILTER('Daily', 'Daily'[Steps estimated])) + 0, 0)
-		formatString: #,0
-		displayFolder: Data completeness
-		lineageTag: a9ef8215-d64e-5df0-8459-5d56add2231e
+	measure 'Trend 1 Steps daily with estimate' = IF([Trend position Steps] = 1, ROUND([Steps daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 094f1e64-1587-5257-8742-fd160f11d818
+
+	measure 'Trend 1 Steps 30-day avg' = IF([Trend position Steps] = 1, ROUND([Steps 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 5a01f110-cbf2-50ce-8071-5400d57cd0f2
+
+	measure 'Trend 1 Resting HR daily' = IF([Trend position Resting HR] = 1, ROUND([Resting HR daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: e23c9355-8289-52da-afef-1278f43dc8a6
+
+	measure 'Trend 1 Resting HR daily with estimate' = IF([Trend position Resting HR] = 1, ROUND([Resting HR daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: df92083d-4ca6-5f46-8bd0-6c2c4e41f02e
+
+	measure 'Trend 1 Resting HR 30-day avg' = IF([Trend position Resting HR] = 1, ROUND([Resting HR 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 354f86b0-8721-51fc-9089-2dfc4c13f127
+
+	measure 'Trend 1 Weight daily' = IF([Trend position Weight] = 1, ROUND([Weight daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 3e2b2349-2326-5fec-95c6-7b51cf31e04d
+
+	measure 'Trend 1 Weight 30-day avg' = IF([Trend position Weight] = 1, ROUND([Weight 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 0d3b6ba4-d79a-57d1-933a-07b07794d6f3
+
+	measure 'Trend 2 title' =
+			SWITCH(
+			    2,
+			    [Trend position Sleep], "Sleep (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Trend position Steps], "Steps" & IF([Steps has data], "", ": no data in this date range"),
+			    [Trend position Resting HR], "Resting heart rate (bpm)" & IF([Resting HR has data], "", ": no data in this date range"),
+			    [Trend position Weight], "Weight (lb)" & IF([Weight has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 92601352-5ff5-514b-9710-4fa7f8691eb2
+
+	measure 'Trend 2 Sleep daily' = IF([Trend position Sleep] = 2, ROUND([Sleep daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 3782b9aa-b19a-54c0-a856-08709a2aaac9
+
+	measure 'Trend 2 Sleep 30-day avg' = IF([Trend position Sleep] = 2, ROUND([Sleep 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 829ba040-b4ce-581a-8c86-8e7d2b370ef1
+
+	measure 'Trend 2 Steps daily' = IF([Trend position Steps] = 2, ROUND([Steps daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: c44248a9-fccb-517d-9c42-66aae2637586
+
+	measure 'Trend 2 Steps daily with estimate' = IF([Trend position Steps] = 2, ROUND([Steps daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 56106e9c-26ed-52d2-8078-ca65a8cf4c55
+
+	measure 'Trend 2 Steps 30-day avg' = IF([Trend position Steps] = 2, ROUND([Steps 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 40ae238c-0e4d-521d-9d93-d9474aa1e3a9
+
+	measure 'Trend 2 Resting HR daily' = IF([Trend position Resting HR] = 2, ROUND([Resting HR daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 40a9c413-c4f1-5284-b42a-76d8c8c7efde
+
+	measure 'Trend 2 Resting HR daily with estimate' = IF([Trend position Resting HR] = 2, ROUND([Resting HR daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: afd8131e-a58c-51ee-89a7-390fa732fb08
+
+	measure 'Trend 2 Resting HR 30-day avg' = IF([Trend position Resting HR] = 2, ROUND([Resting HR 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 43eacf4e-b22d-5fa6-aca2-6ce50f71e73e
+
+	measure 'Trend 2 Weight daily' = IF([Trend position Weight] = 2, ROUND([Weight daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: fcc7b9fd-6db5-5280-b778-0bb34e1b1e43
+
+	measure 'Trend 2 Weight 30-day avg' = IF([Trend position Weight] = 2, ROUND([Weight 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: d2e54775-fbf4-5e55-9062-fbd693c4795b
+
+	measure 'Trend 3 title' =
+			SWITCH(
+			    3,
+			    [Trend position Sleep], "Sleep (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Trend position Steps], "Steps" & IF([Steps has data], "", ": no data in this date range"),
+			    [Trend position Resting HR], "Resting heart rate (bpm)" & IF([Resting HR has data], "", ": no data in this date range"),
+			    [Trend position Weight], "Weight (lb)" & IF([Weight has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 08e931c0-40cc-59a4-8ae3-093b4d2ef9fe
+
+	measure 'Trend 3 Sleep daily' = IF([Trend position Sleep] = 3, ROUND([Sleep daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 864bad43-bd45-503a-9dee-9abeb1c39937
+
+	measure 'Trend 3 Sleep 30-day avg' = IF([Trend position Sleep] = 3, ROUND([Sleep 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 86d03977-1438-5119-952f-7d769da2e7e7
+
+	measure 'Trend 3 Steps daily' = IF([Trend position Steps] = 3, ROUND([Steps daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: bb4802db-ebfa-5a07-986e-00a9bf36bdbf
+
+	measure 'Trend 3 Steps daily with estimate' = IF([Trend position Steps] = 3, ROUND([Steps daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 0e9698d7-81e3-585c-8e7b-0ae92ac79a9f
+
+	measure 'Trend 3 Steps 30-day avg' = IF([Trend position Steps] = 3, ROUND([Steps 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 91e552df-cbec-5910-906b-b9d669c7f936
+
+	measure 'Trend 3 Resting HR daily' = IF([Trend position Resting HR] = 3, ROUND([Resting HR daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 8e4cc070-783f-59ba-a0e0-31f6162d14ea
+
+	measure 'Trend 3 Resting HR daily with estimate' = IF([Trend position Resting HR] = 3, ROUND([Resting HR daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 1a8fb72a-321b-5879-b8ca-24d374cdc869
+
+	measure 'Trend 3 Resting HR 30-day avg' = IF([Trend position Resting HR] = 3, ROUND([Resting HR 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: a6acfe91-9bc0-5e5f-8830-a1c4fe0fdc13
+
+	measure 'Trend 3 Weight daily' = IF([Trend position Weight] = 3, ROUND([Weight daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 3eea28ab-3848-5f70-911e-8b5555a068d2
+
+	measure 'Trend 3 Weight 30-day avg' = IF([Trend position Weight] = 3, ROUND([Weight 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: d15766d8-bed7-5ad6-85db-9c62a8cf2b96
+
+	measure 'Trend 4 title' =
+			SWITCH(
+			    4,
+			    [Trend position Sleep], "Sleep (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Trend position Steps], "Steps" & IF([Steps has data], "", ": no data in this date range"),
+			    [Trend position Resting HR], "Resting heart rate (bpm)" & IF([Resting HR has data], "", ": no data in this date range"),
+			    [Trend position Weight], "Weight (lb)" & IF([Weight has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 9950b4ae-e730-508b-b363-764dc6fef670
+
+	measure 'Trend 4 Sleep daily' = IF([Trend position Sleep] = 4, ROUND([Sleep daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: e1f82783-3b1c-5044-8054-86d9db34cb6a
+
+	measure 'Trend 4 Sleep 30-day avg' = IF([Trend position Sleep] = 4, ROUND([Sleep 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 90c05ba6-e1be-5a08-b354-0fb517ce5daa
+
+	measure 'Trend 4 Steps daily' = IF([Trend position Steps] = 4, ROUND([Steps daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 56a343de-b0df-5419-a255-ca82ca4417ec
+
+	measure 'Trend 4 Steps daily with estimate' = IF([Trend position Steps] = 4, ROUND([Steps daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: b26dbe5e-1abd-52e3-b5c3-be47644c3d20
+
+	measure 'Trend 4 Steps 30-day avg' = IF([Trend position Steps] = 4, ROUND([Steps 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 07c3b557-4be3-5637-b8e4-147a122f2d48
+
+	measure 'Trend 4 Resting HR daily' = IF([Trend position Resting HR] = 4, ROUND([Resting HR daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 4bd0a71e-4880-5bb0-85bb-cb455f1c333b
+
+	measure 'Trend 4 Resting HR daily with estimate' = IF([Trend position Resting HR] = 4, ROUND([Resting HR daily with estimate], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: bd6e2d7f-2f70-564d-adf3-2281feb823b5
+
+	measure 'Trend 4 Resting HR 30-day avg' = IF([Trend position Resting HR] = 4, ROUND([Resting HR 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 549b5600-c69a-534c-b0ca-3e72ac191710
+
+	measure 'Trend 4 Weight daily' = IF([Trend position Weight] = 4, ROUND([Weight daily], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 60dfdfa5-b93a-5c42-8ee8-a1108f77ed62
+
+	measure 'Trend 4 Weight 30-day avg' = IF([Trend position Weight] = 4, ROUND([Weight 30-day avg], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 625dfaba-4a0a-5c53-a614-8a7ecad5b3fc
+
+	measure 'Month 1 title' =
+			SWITCH(
+			    1,
+			    [Pair position Sleep], "Avg sleep by month (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Pair position Steps], "Avg steps by month" & IF([Steps has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 76f924bb-7276-5a92-b2d7-290f727ba3b0
+
+	measure 'Weekday 1 title' =
+			SWITCH(
+			    1,
+			    [Pair position Sleep], "Avg sleep by weekday (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Pair position Steps], "Avg steps by weekday" & IF([Steps has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 782f3c3c-b9f0-5470-a102-709087a6211d
+
+	measure 'Pair 1 Sleep' = IF([Pair position Sleep] = 1, ROUND([Avg sleep], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 8cb6a9b3-fd8d-5c3a-a6cd-41f83b11f79a
+
+	measure 'Pair 1 Steps' = IF([Pair position Steps] = 1, ROUND([Avg steps], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 2c9bb3ad-2f66-531d-987b-9f5182f4f48d
+
+	measure 'Month 2 title' =
+			SWITCH(
+			    2,
+			    [Pair position Sleep], "Avg sleep by month (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Pair position Steps], "Avg steps by month" & IF([Steps has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: 27753077-9a02-5c7a-9cd4-c74de838d27a
+
+	measure 'Weekday 2 title' =
+			SWITCH(
+			    2,
+			    [Pair position Sleep], "Avg sleep by weekday (hours)" & IF([Sleep has data], "", ": no data in this date range"),
+			    [Pair position Steps], "Avg steps by weekday" & IF([Steps has data], "", ": no data in this date range")
+			)
+		isHidden
+		displayFolder: Layout
+		lineageTag: c520e5fb-7e76-53de-a014-4d803a84db22
+
+	measure 'Pair 2 Sleep' = IF([Pair position Sleep] = 2, ROUND([Avg sleep], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: 62669965-ced2-5583-9ab9-b7f52ee11d66
+
+	measure 'Pair 2 Steps' = IF([Pair position Steps] = 2, ROUND([Avg steps], 1))
+		isHidden
+		displayFolder: Layout
+		lineageTag: ba3c3169-7d9e-5bb2-8fc3-ab816d9157b7
+
+	measure 'Missing data message' =
+			VAR EmptyStats =
+			    CONCATENATEX(
+			        FILTER({
+			            (1, "sleep", [Sleep has data]),
+			            (2, "steps", [Steps has data]),
+			            (3, "exercise", [Exercise has data]),
+			            (4, "resting heart rate", [Resting HR has data]),
+			            (5, "weight", [Weight has data])
+			        }, NOT [Value3]),
+			        [Value2], ", ", [Value1], ASC
+			    )
+			VAR NotRecent =
+			    CONCATENATEX(
+			        FILTER({
+			            (1, "sleep", [Sleep has data] && NOT [Sleep has recent data]),
+			            (2, "steps", [Steps has data] && NOT [Steps has recent data]),
+			            (3, "exercise", [Exercise has data] && NOT [Exercise has recent data]),
+			            (4, "resting heart rate", [Resting HR has data] && NOT [Resting HR has recent data])
+			        }, [Value3]),
+			        [Value2], ", ", [Value1], ASC
+			    )
+			RETURN
+			    IF(
+			        EmptyStats = "" && NotRecent = "",
+			        "Every stat has data in this date range.",
+			        IF(EmptyStats <> "", "No data in this date range: " & EmptyStats & ". ", "")
+			            & IF(NotRecent <> "", "No data in the last 30 days of this range: " & NotRecent & ". ", "")
+			            & "Anything without data is shown last."
+			    )
+		displayFolder: Messages
+		lineageTag: 2e511002-08cf-5082-8403-6f99a59fe52f
+
+	measure 'Completeness message' =
+			VAR NoData = COUNTROWS(FILTER('Daily', 'Daily'[No data])) + 0
+			VAR LowWear = COUNTROWS(FILTER('Daily', NOT 'Daily'[Watch worn])) + 0
+			VAR ByHand = COUNTROWS(FILTER('Daily', 'Daily'[Excluded])) + 0
+			RETURN
+			    "Data completeness in this range: " & FORMAT(NoData, "#,0") & " day(s) with no recorded data; "
+			        & FORMAT(LowWear, "#,0") & " low-wear day(s) (resting HR / HRV excluded); "
+			        & FORMAT(ByHand, "#,0") & " day(s) manually excluded. Wrong values? Edit corrections.csv and re-run the pipeline."
+		displayFolder: Messages
+		lineageTag: b51417e5-0329-551f-b4a8-c76e7808c039
+
+	measure 'Estimates message' =
+			VAR EstimatedDays = COUNTROWS(FILTER('Daily', 'Daily'[Steps estimated])) + 0
+			VAR LittleWear = COUNTROWS(FILTER('Daily', 'Daily'[Wear hours] < 4)) + 0
+			RETURN
+			    IF(
+			        [Use estimates],
+			        "Step totals on " & FORMAT(EstimatedDays, "#,0") & " day(s) in this range include an estimate for hours the watch was off. "
+			            & FORMAT(LittleWear, "#,0") & " day(s) with under 4 hours of wear are left as recorded, so their totals may still be low. The estimate assumes you were about as active with the watch off as you usually are with it on.",
+			        "Estimates are off. Steps, exercise and resting heart rate show recorded values only."
+			    )
+		displayFolder: Messages
+		lineageTag: 218df0df-9de2-59bb-b6bf-c6ce1f394f3f
 
 	column Date
 		dataType: dateTime
@@ -473,6 +1285,15 @@ table Daily
 
 		annotation SummarizationSetBy = User
 
+	column 'Resting HR estimated'
+		dataType: boolean
+		isHidden
+		lineageTag: 4e113e34-32b1-50f6-831e-d8ed11a447b1
+		summarizeBy: none
+		sourceColumn: Resting HR estimated
+
+		annotation SummarizationSetBy = User
+
 	column 'Weekday number'
 		dataType: int64
 		isHidden
@@ -543,7 +1364,8 @@ table Daily
 				        "watch_worn",
 				        "excluded",
 				        "valid_day",
-				        "steps_is_estimated"
+				        "steps_is_estimated",
+				        "resting_heart_rate_is_estimated"
 				    }, MissingField.UseNull),
 				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
 				    Typed = Table.TransformColumnTypes(Blanks, {
@@ -570,7 +1392,8 @@ table Daily
 				        {"watch_worn", type logical},
 				        {"excluded", type logical},
 				        {"valid_day", type logical},
-				        {"steps_is_estimated", type logical}
+				        {"steps_is_estimated", type logical},
+				        {"resting_heart_rate_is_estimated", type logical}
 				    }, "en-US"),
 				    Renamed = Table.RenameColumns(Typed, {
 				        {"date", "Date"},
@@ -596,7 +1419,8 @@ table Daily
 				        {"watch_worn", "Watch worn"},
 				        {"excluded", "Excluded"},
 				        {"valid_day", "Valid day"},
-				        {"steps_is_estimated", "Steps estimated"}
+				        {"steps_is_estimated", "Steps estimated"},
+				        {"resting_heart_rate_is_estimated", "Resting HR estimated"}
 				    }),
 				    WeekdayNumber = Table.AddColumn(Renamed, "Weekday number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
 				    Month = Table.AddColumn(WeekdayNumber, "Month", each Date.StartOfMonth([Date]), type date),
