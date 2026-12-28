@@ -1,0 +1,6 @@
+/// Folder holding health_daily.csv and the other pipeline outputs. Must end with a backslash.
+expression DataFolder = "C:\path\to\health-dashboard\data\processed\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 72b3f133-3ef2-5c99-a85d-976288145112
+
+	annotation PBI_ResultType = Text
+

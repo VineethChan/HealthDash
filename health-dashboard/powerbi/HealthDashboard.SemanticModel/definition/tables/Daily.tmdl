@@ -1,0 +1,609 @@
+/// One row per calendar day, from health_daily.csv
+table Daily
+	dataCategory: Time
+	lineageTag: 49276680-c219-55ec-a087-aeaa515de320
+
+	/// TRUE unless the Watch gaps slicer is set to Recorded only
+	measure 'Use estimates' = SELECTEDVALUE('Watch gaps'[Mode], "With estimates") = "With estimates"
+		isHidden
+		displayFolder: Settings
+		lineageTag: 86b17991-107b-532d-8c74-caffd7734617
+
+	measure 'Sleep goal value' = SELECTEDVALUE('Sleep goal'[Hours], 8)
+		formatString: 0.0#
+		displayFolder: Settings
+		lineageTag: 51f7c7b1-86cb-5a28-859d-52d648521118
+
+	measure 'Steps goal value' = SELECTEDVALUE('Steps goal'[Steps], 10000)
+		formatString: #,0
+		displayFolder: Settings
+		lineageTag: ef45f9a6-7664-5d93-b020-8ab8e1c4aafd
+
+	measure 'Exercise goal value' = SELECTEDVALUE('Exercise goal'[Minutes], 30)
+		formatString: 0
+		displayFolder: Settings
+		lineageTag: 38a6654b-26dc-5b45-84f8-fb0da769483c
+
+	measure 'Avg sleep' = CALCULATE(AVERAGE('Daily'[Sleep hours]), KEEPFILTERS('Daily'[Valid day] = TRUE()))
+		formatString: 0.0
+		displayFolder: Averages
+		lineageTag: 27d9cc4e-7f19-5b92-91db-dd087744e97f
+
+	measure 'Avg steps' =
+			IF(
+			    [Use estimates],
+			    CALCULATE(AVERAGE('Daily'[Steps with estimates]), KEEPFILTERS('Daily'[Valid day] = TRUE())),
+			    CALCULATE(AVERAGE('Daily'[Steps recorded]), KEEPFILTERS('Daily'[Valid day] = TRUE()))
+			)
+		formatString: #,0
+		displayFolder: Averages
+		lineageTag: 2bb2a218-162d-5b5a-a24b-c026005870e5
+
+	measure 'Avg exercise' =
+			IF(
+			    [Use estimates],
+			    CALCULATE(AVERAGE('Daily'[Exercise with estimates]), KEEPFILTERS('Daily'[Valid day] = TRUE())),
+			    CALCULATE(AVERAGE('Daily'[Exercise recorded]), KEEPFILTERS('Daily'[Valid day] = TRUE()))
+			)
+		formatString: 0.0
+		displayFolder: Averages
+		lineageTag: f72ddcd2-1c9d-5d2b-86a2-c12337bfb1ad
+
+	measure 'Avg resting HR' =
+			IF(
+			    [Use estimates],
+			    CALCULATE(AVERAGE('Daily'[Resting HR with estimates]), KEEPFILTERS('Daily'[Valid day] = TRUE())),
+			    CALCULATE(AVERAGE('Daily'[Resting HR recorded]), KEEPFILTERS('Daily'[Valid day] = TRUE()))
+			)
+		formatString: 0.0
+		displayFolder: Averages
+		lineageTag: 0ed0fb8c-41c9-55e4-acff-bd2435d229df
+
+	/// Last 30 valid days in the selected range
+	measure 'Avg sleep last 30' =
+			VAR LastDays =
+			    TOPN(30, FILTER('Daily', 'Daily'[Valid day]), 'Daily'[Date], DESC)
+			RETURN
+			    CALCULATE([Avg sleep], LastDays)
+		formatString: 0.0
+		displayFolder: Last 30 days
+		lineageTag: 9b34f072-a905-5e0a-9d92-a1c7f8e30a6b
+
+	/// Last 30 valid days in the selected range
+	measure 'Avg steps last 30' =
+			VAR LastDays =
+			    TOPN(30, FILTER('Daily', 'Daily'[Valid day]), 'Daily'[Date], DESC)
+			RETURN
+			    CALCULATE([Avg steps], LastDays)
+		formatString: #,0
+		displayFolder: Last 30 days
+		lineageTag: cbe8d644-a5f8-5ed2-b9ff-084645e22f34
+
+	/// Last 30 valid days in the selected range
+	measure 'Avg exercise last 30' =
+			VAR LastDays =
+			    TOPN(30, FILTER('Daily', 'Daily'[Valid day]), 'Daily'[Date], DESC)
+			RETURN
+			    CALCULATE([Avg exercise], LastDays)
+		formatString: 0.0
+		displayFolder: Last 30 days
+		lineageTag: 34cb8c99-979d-5b95-a6fa-85aba98c3fc7
+
+	/// Last 30 valid days in the selected range
+	measure 'Avg resting HR last 30' =
+			VAR LastDays =
+			    TOPN(30, FILTER('Daily', 'Daily'[Valid day]), 'Daily'[Date], DESC)
+			RETURN
+			    CALCULATE([Avg resting HR], LastDays)
+		formatString: 0.0
+		displayFolder: Last 30 days
+		lineageTag: d9a0095d-36e3-501f-80fa-d15cce3b4778
+
+	measure 'Sleep vs goal' =
+			VAR Recent = [Avg sleep last 30]
+			RETURN
+			    IF(ISBLANK(Recent), "no data", FORMAT(Recent - [Sleep goal value], "+0.0;-0.0;0.0") & " vs goal")
+		displayFolder: Last 30 days
+		lineageTag: 2120ad5a-0f4d-5117-bfbb-3168bf1f66ff
+
+	measure 'Steps vs goal' =
+			VAR Recent = [Avg steps last 30]
+			RETURN
+			    IF(ISBLANK(Recent), "no data", FORMAT(Recent - [Steps goal value], "+#,0;-#,0;0") & " vs goal")
+		displayFolder: Last 30 days
+		lineageTag: 5415e151-0d96-5edc-a29a-da3967608051
+
+	measure 'Exercise vs goal' =
+			VAR Recent = [Avg exercise last 30]
+			RETURN
+			    IF(ISBLANK(Recent), "no data", FORMAT(Recent - [Exercise goal value], "+0.0;-0.0;0.0") & " vs goal")
+		displayFolder: Last 30 days
+		lineageTag: 5f4a6990-c89f-5f85-a5d7-8495509ad993
+
+	measure 'Days meeting sleep goal' =
+			VAR Days =
+			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Sleep hours]))
+			VAR Goal = [Sleep goal value]
+			RETURN
+			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Sleep hours] >= Goal)) + 0, COUNTROWS(Days))
+		formatString: 0%
+		displayFolder: Goals
+		lineageTag: d1be5adf-2a57-5677-a5e3-dab74182a703
+
+	measure 'Days meeting steps goal (recorded)' =
+			VAR Days =
+			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Steps recorded]))
+			VAR Goal = [Steps goal value]
+			RETURN
+			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Steps recorded] >= Goal)) + 0, COUNTROWS(Days))
+		isHidden
+		formatString: 0%
+		displayFolder: Goals
+		lineageTag: 4ecedb99-fcb3-58b4-9d93-da8113df3492
+
+	measure 'Days meeting steps goal (estimates)' =
+			VAR Days =
+			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Steps with estimates]))
+			VAR Goal = [Steps goal value]
+			RETURN
+			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Steps with estimates] >= Goal)) + 0, COUNTROWS(Days))
+		isHidden
+		formatString: 0%
+		displayFolder: Goals
+		lineageTag: 88403e71-d974-509f-b19c-af74aa4cfc50
+
+	measure 'Days meeting steps goal' = IF([Use estimates], [Days meeting steps goal (estimates)], [Days meeting steps goal (recorded)])
+		formatString: 0%
+		displayFolder: Goals
+		lineageTag: 41b53f9f-a296-5fad-ac84-59c474b09ccb
+
+	measure 'Days meeting exercise goal (recorded)' =
+			VAR Days =
+			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Exercise recorded]))
+			VAR Goal = [Exercise goal value]
+			RETURN
+			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Exercise recorded] >= Goal)) + 0, COUNTROWS(Days))
+		isHidden
+		formatString: 0%
+		displayFolder: Goals
+		lineageTag: 8818b668-2c17-5a60-bf2c-7275a69783c9
+
+	measure 'Days meeting exercise goal (estimates)' =
+			VAR Days =
+			    FILTER('Daily', 'Daily'[Valid day] && NOT ISBLANK('Daily'[Exercise with estimates]))
+			VAR Goal = [Exercise goal value]
+			RETURN
+			    DIVIDE(COUNTROWS(FILTER(Days, 'Daily'[Exercise with estimates] >= Goal)) + 0, COUNTROWS(Days))
+		isHidden
+		formatString: 0%
+		displayFolder: Goals
+		lineageTag: 64b21023-49db-524b-8b42-1f1584a1ea59
+
+	measure 'Days meeting exercise goal' = IF([Use estimates], [Days meeting exercise goal (estimates)], [Days meeting exercise goal (recorded)])
+		formatString: 0%
+		displayFolder: Goals
+		lineageTag: 2e3e9799-063e-5ba6-92d8-1eb4548ef6eb
+
+	measure 'Sleep daily' = AVERAGE('Daily'[Sleep hours])
+		formatString: 0.0
+		displayFolder: Trends
+		lineageTag: 71463229-f076-5ddf-9e6b-3cdc1b3dc87c
+
+	measure 'Sleep 30-day avg' = AVERAGE('Daily'[Sleep hours 30d])
+		formatString: 0.0
+		displayFolder: Trends
+		lineageTag: d81ad605-271b-50ba-91e3-0f2d55626fd8
+
+	measure 'Steps daily' = IF([Use estimates], AVERAGE('Daily'[Steps with estimates]), AVERAGE('Daily'[Steps recorded]))
+		formatString: #,0
+		displayFolder: Trends
+		lineageTag: 9fa1c1c1-8d23-5160-905b-b31fcfc3bdbc
+
+	measure 'Steps 30-day avg' = IF([Use estimates], AVERAGE('Daily'[Steps with estimates 30d]), AVERAGE('Daily'[Steps recorded 30d]))
+		formatString: #,0
+		displayFolder: Trends
+		lineageTag: 44f9ccbf-6ec9-5358-9d32-45f08d3d8dc9
+
+	measure 'Resting HR daily' = IF([Use estimates], AVERAGE('Daily'[Resting HR with estimates]), AVERAGE('Daily'[Resting HR recorded]))
+		formatString: 0
+		displayFolder: Trends
+		lineageTag: 76b10836-f71c-56b3-8428-ee659cf3dc8d
+
+	measure 'Resting HR 30-day avg' = IF([Use estimates], AVERAGE('Daily'[Resting HR with estimates 30d]), AVERAGE('Daily'[Resting HR recorded 30d]))
+		formatString: 0.0
+		displayFolder: Trends
+		lineageTag: 782a3bc1-aad5-5cdf-84cf-7d7f4c95595e
+
+	measure 'Weight daily' = AVERAGE('Daily'[Weight lb])
+		formatString: 0.0
+		displayFolder: Trends
+		lineageTag: 8e9eac69-7ae8-596d-9282-aa4883e6225c
+
+	measure 'Weight 30-day avg' = AVERAGE('Daily'[Weight lb 30d])
+		formatString: 0.0
+		displayFolder: Trends
+		lineageTag: 47baa616-81cd-5799-9527-f899cdbc2023
+
+	measure 'Days in range' = COUNTROWS('Daily') + 0
+		formatString: #,0
+		displayFolder: Data completeness
+		lineageTag: e7b769ac-9ace-5f3a-913e-33dc885067a8
+
+	measure 'Days with no data' = COUNTROWS(FILTER('Daily', 'Daily'[No data])) + 0
+		formatString: #,0
+		displayFolder: Data completeness
+		lineageTag: 361b0745-f557-543c-a8cf-411df35c068f
+
+	measure 'Low-wear days' = COUNTROWS(FILTER('Daily', NOT 'Daily'[Watch worn])) + 0
+		formatString: #,0
+		displayFolder: Data completeness
+		lineageTag: b7683a00-4c2d-520f-9256-f9d67368580d
+
+	measure 'Days excluded by hand' = COUNTROWS(FILTER('Daily', 'Daily'[Excluded])) + 0
+		formatString: #,0
+		displayFolder: Data completeness
+		lineageTag: e7eeb341-9d80-5257-b161-5c3b422df07a
+
+	measure 'Days with estimated steps' = IF([Use estimates], COUNTROWS(FILTER('Daily', 'Daily'[Steps estimated])) + 0, 0)
+		formatString: #,0
+		displayFolder: Data completeness
+		lineageTag: a9ef8215-d64e-5df0-8459-5d56add2231e
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 8d9acb3f-7ec4-5b72-9e96-19f2d67ea5b4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Sleep hours'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 88d502b3-edfa-5b6a-b5f1-41e6dac52679
+		summarizeBy: none
+		sourceColumn: Sleep hours
+
+		annotation SummarizationSetBy = User
+
+	column 'Sleep hours 30d'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 935e9dba-d4f3-5ce3-8d2d-0fa5eb4354e7
+		summarizeBy: none
+		sourceColumn: Sleep hours 30d
+
+		annotation SummarizationSetBy = User
+
+	column 'Steps recorded'
+		dataType: double
+		formatString: #,0
+		lineageTag: 50b1c2aa-6622-560a-863d-d96a933024cc
+		summarizeBy: none
+		sourceColumn: Steps recorded
+
+		annotation SummarizationSetBy = User
+
+	column 'Steps with estimates'
+		dataType: double
+		formatString: #,0
+		lineageTag: caad9a66-cb77-53dc-a9c3-5c8beb261d54
+		summarizeBy: none
+		sourceColumn: Steps with estimates
+
+		annotation SummarizationSetBy = User
+
+	column 'Steps recorded 30d'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 75e1031e-e0c8-54f6-8e46-5f4e2d226f5a
+		summarizeBy: none
+		sourceColumn: Steps recorded 30d
+
+		annotation SummarizationSetBy = User
+
+	column 'Steps with estimates 30d'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 00e549f6-be94-5b8d-bf93-b4368f5dd746
+		summarizeBy: none
+		sourceColumn: Steps with estimates 30d
+
+		annotation SummarizationSetBy = User
+
+	column 'Exercise recorded'
+		dataType: double
+		formatString: 0
+		lineageTag: 4fa29093-6d53-5eb2-b9c3-bcbf7c8dbfa4
+		summarizeBy: none
+		sourceColumn: Exercise recorded
+
+		annotation SummarizationSetBy = User
+
+	column 'Exercise with estimates'
+		dataType: double
+		formatString: 0
+		lineageTag: 409e2f71-6704-5a24-a712-b2330554392c
+		summarizeBy: none
+		sourceColumn: Exercise with estimates
+
+		annotation SummarizationSetBy = User
+
+	column 'Resting HR recorded'
+		dataType: double
+		formatString: 0
+		lineageTag: 7ac288b1-8b7d-51d1-9f2e-1bac9c7194c7
+		summarizeBy: none
+		sourceColumn: Resting HR recorded
+
+		annotation SummarizationSetBy = User
+
+	column 'Resting HR with estimates'
+		dataType: double
+		formatString: 0
+		lineageTag: 789685ea-c9fd-5c94-a461-d9faf83c1617
+		summarizeBy: none
+		sourceColumn: Resting HR with estimates
+
+		annotation SummarizationSetBy = User
+
+	column 'Resting HR recorded 30d'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 76dd0c52-846f-5013-bcaa-2224c92fe190
+		summarizeBy: none
+		sourceColumn: Resting HR recorded 30d
+
+		annotation SummarizationSetBy = User
+
+	column 'Resting HR with estimates 30d'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 67d2c634-4d07-521c-9fc7-ee6f7551d7f5
+		summarizeBy: none
+		sourceColumn: Resting HR with estimates 30d
+
+		annotation SummarizationSetBy = User
+
+	column 'HRV ms'
+		dataType: double
+		formatString: 0
+		lineageTag: 85941a9f-19c9-56e3-96ca-7c53a7d05bbd
+		summarizeBy: none
+		sourceColumn: HRV ms
+
+		annotation SummarizationSetBy = User
+
+	column 'Weight kg'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 3e84a61f-5c5f-5d6a-80e8-565568f95581
+		summarizeBy: none
+		sourceColumn: Weight kg
+
+		annotation SummarizationSetBy = User
+
+	column 'Weight kg 30d'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: ea04ee0e-8a37-50cc-9e59-8cf01f94162e
+		summarizeBy: none
+		sourceColumn: Weight kg 30d
+
+		annotation SummarizationSetBy = User
+
+	column 'Wear hours'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 68b2f28d-f246-5f5c-a0ac-32426ba4eb64
+		summarizeBy: none
+		sourceColumn: Wear hours
+
+		annotation SummarizationSetBy = User
+
+	column Weekday
+		dataType: string
+		lineageTag: 53b7d7a4-c6fc-56c3-adcc-18e34562e301
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday number'
+
+		annotation SummarizationSetBy = User
+
+	column Weekend
+		dataType: boolean
+		lineageTag: 54887f71-b9cd-5c55-b680-076dbd051a0c
+		summarizeBy: none
+		sourceColumn: Weekend
+
+		annotation SummarizationSetBy = User
+
+	column 'No data'
+		dataType: boolean
+		isHidden
+		lineageTag: 4b8305fd-535c-5db2-9122-ca3f01e2a85e
+		summarizeBy: none
+		sourceColumn: No data
+
+		annotation SummarizationSetBy = User
+
+	column 'Watch worn'
+		dataType: boolean
+		isHidden
+		lineageTag: 8da37e94-5d9e-5ab1-a092-5daf0d94b03f
+		summarizeBy: none
+		sourceColumn: Watch worn
+
+		annotation SummarizationSetBy = User
+
+	column Excluded
+		dataType: boolean
+		isHidden
+		lineageTag: f1097f37-5c73-5989-954c-f764e645f68d
+		summarizeBy: none
+		sourceColumn: Excluded
+
+		annotation SummarizationSetBy = User
+
+	column 'Valid day'
+		dataType: boolean
+		isHidden
+		lineageTag: 8b6679c5-598d-5aba-953f-1c3781791569
+		summarizeBy: none
+		sourceColumn: Valid day
+
+		annotation SummarizationSetBy = User
+
+	column 'Steps estimated'
+		dataType: boolean
+		isHidden
+		lineageTag: 58ab2740-ec44-5dbe-adbf-2d7b67288b7d
+		summarizeBy: none
+		sourceColumn: Steps estimated
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekday number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0ba54487-9136-5911-aa01-10fdb8bd7193
+		summarizeBy: none
+		sourceColumn: Weekday number
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 80946e93-a277-5290-a987-34f241a69ebc
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Weight lb'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 9a8d8ad3-4c78-5323-90aa-5dc81fde672c
+		summarizeBy: none
+		sourceColumn: Weight lb
+
+		annotation SummarizationSetBy = User
+
+	column 'Weight lb 30d'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 98405cea-2414-5dc5-8876-1a6a9a4b36ee
+		summarizeBy: none
+		sourceColumn: Weight lb 30d
+
+		annotation SummarizationSetBy = User
+
+	partition Daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "health_daily.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = false]),
+				    Selected = Table.SelectColumns(Promoted, {
+				        "date",
+				        "sleep_hours",
+				        "sleep_hours_30d",
+				        "steps",
+				        "steps_est",
+				        "steps_30d",
+				        "steps_est_30d",
+				        "exercise_minutes",
+				        "exercise_minutes_est",
+				        "resting_heart_rate",
+				        "resting_heart_rate_est",
+				        "resting_heart_rate_30d",
+				        "resting_heart_rate_est_30d",
+				        "hrv_ms",
+				        "weight_kg",
+				        "weight_kg_30d",
+				        "wear_hours",
+				        "weekday",
+				        "is_weekend",
+				        "is_gap",
+				        "watch_worn",
+				        "excluded",
+				        "valid_day",
+				        "steps_is_estimated"
+				    }, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {
+				        {"date", type date},
+				        {"sleep_hours", type number},
+				        {"sleep_hours_30d", type number},
+				        {"steps", type number},
+				        {"steps_est", type number},
+				        {"steps_30d", type number},
+				        {"steps_est_30d", type number},
+				        {"exercise_minutes", type number},
+				        {"exercise_minutes_est", type number},
+				        {"resting_heart_rate", type number},
+				        {"resting_heart_rate_est", type number},
+				        {"resting_heart_rate_30d", type number},
+				        {"resting_heart_rate_est_30d", type number},
+				        {"hrv_ms", type number},
+				        {"weight_kg", type number},
+				        {"weight_kg_30d", type number},
+				        {"wear_hours", type number},
+				        {"weekday", type text},
+				        {"is_weekend", type logical},
+				        {"is_gap", type logical},
+				        {"watch_worn", type logical},
+				        {"excluded", type logical},
+				        {"valid_day", type logical},
+				        {"steps_is_estimated", type logical}
+				    }, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {
+				        {"date", "Date"},
+				        {"sleep_hours", "Sleep hours"},
+				        {"sleep_hours_30d", "Sleep hours 30d"},
+				        {"steps", "Steps recorded"},
+				        {"steps_est", "Steps with estimates"},
+				        {"steps_30d", "Steps recorded 30d"},
+				        {"steps_est_30d", "Steps with estimates 30d"},
+				        {"exercise_minutes", "Exercise recorded"},
+				        {"exercise_minutes_est", "Exercise with estimates"},
+				        {"resting_heart_rate", "Resting HR recorded"},
+				        {"resting_heart_rate_est", "Resting HR with estimates"},
+				        {"resting_heart_rate_30d", "Resting HR recorded 30d"},
+				        {"resting_heart_rate_est_30d", "Resting HR with estimates 30d"},
+				        {"hrv_ms", "HRV ms"},
+				        {"weight_kg", "Weight kg"},
+				        {"weight_kg_30d", "Weight kg 30d"},
+				        {"wear_hours", "Wear hours"},
+				        {"weekday", "Weekday"},
+				        {"is_weekend", "Weekend"},
+				        {"is_gap", "No data"},
+				        {"watch_worn", "Watch worn"},
+				        {"excluded", "Excluded"},
+				        {"valid_day", "Valid day"},
+				        {"steps_is_estimated", "Steps estimated"}
+				    }),
+				    WeekdayNumber = Table.AddColumn(Renamed, "Weekday number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    Month = Table.AddColumn(WeekdayNumber, "Month", each Date.StartOfMonth([Date]), type date),
+				    WeightLb = Table.AddColumn(Month, "Weight lb", each [Weight kg] / 0.45359237, type number),
+				    WeightLb30d = Table.AddColumn(WeightLb, "Weight lb 30d", each [Weight kg 30d] / 0.45359237, type number)
+				in
+				    WeightLb30d
+
+	annotation PBI_ResultType = Table
+

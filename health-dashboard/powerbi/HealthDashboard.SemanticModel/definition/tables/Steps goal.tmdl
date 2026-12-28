@@ -1,0 +1,23 @@
+/// Slicer values for the personal goal
+table 'Steps goal'
+	lineageTag: 538e5d7c-be29-52f7-9da3-b06b6d47d18e
+
+	column Steps
+		dataType: double
+		formatString: #,0
+		lineageTag: 0d87a797-f26d-5c51-9080-2d2534cea559
+		summarizeBy: none
+		sourceColumn: Steps
+
+		annotation SummarizationSetBy = User
+
+	partition 'Steps goal' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Steps = number], List.Transform(List.Numbers(4000, 23, 500), each {_}))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

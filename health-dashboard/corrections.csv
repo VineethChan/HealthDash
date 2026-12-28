@@ -1,0 +1,15 @@
+# Manual corrections applied by clean_transform.py (edit, then re-run the pipeline).
+# Lines starting with # are ignored. Leave only the header below for no corrections.
+#
+# Columns:
+#   date    YYYY-MM-DD
+#   metric  a column name (e.g. steps, sleep_hours, resting_heart_rate); blank for exclude
+#   action  "exclude" to drop the whole day, or "set" to override one value
+#   value   the replacement value (only for action=set)
+#
+# Examples (uncomment and edit to use):
+#   2024-03-15,,exclude,            <- left the watch at home; drop the day
+#   2024-04-01,steps,set,8000       <- phone double-counted; correct the step count
+#   2024-04-02,resting_heart_rate,set,58
+#
+date,metric,action,value

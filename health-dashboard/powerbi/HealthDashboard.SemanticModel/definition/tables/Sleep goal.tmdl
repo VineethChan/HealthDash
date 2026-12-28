@@ -1,0 +1,23 @@
+/// Slicer values for the personal goal
+table 'Sleep goal'
+	lineageTag: b98c5f53-448d-5254-b184-341ea1eede12
+
+	column Hours
+		dataType: double
+		formatString: 0.0#
+		lineageTag: 10b2f4df-d41f-5c46-b371-e22221fc6595
+		summarizeBy: none
+		sourceColumn: Hours
+
+		annotation SummarizationSetBy = User
+
+	partition 'Sleep goal' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Hours = number], List.Transform(List.Numbers(5, 21, 0.25), each {_}))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

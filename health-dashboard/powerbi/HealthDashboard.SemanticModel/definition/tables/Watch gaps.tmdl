@@ -1,0 +1,22 @@
+/// Slicer: include or leave out the estimates for hours the watch was off
+table 'Watch gaps'
+	lineageTag: 39c49df0-7772-5955-ba21-69e8eeda7911
+
+	column Mode
+		dataType: string
+		lineageTag: 778e6b71-1cba-57e5-9810-ada5b0307695
+		summarizeBy: none
+		sourceColumn: Mode
+
+		annotation SummarizationSetBy = User
+
+	partition 'Watch gaps' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Mode = text], {{"With estimates"}, {"Recorded only"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

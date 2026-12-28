@@ -1,0 +1,51 @@
+/// Cross-validated error from model_metrics.json
+table 'Model metrics'
+	lineageTag: f93bccdf-0f34-55e2-834f-35a5ea4fdddf
+
+	measure 'Model error (bpm)' = MAX('Model metrics'[Model MAE])
+		formatString: 0.00
+		lineageTag: 02e894af-40d4-50c5-85e4-44b35e0deb01
+
+	measure 'Baseline error (bpm)' = MAX('Model metrics'[Baseline MAE])
+		formatString: 0.00
+		lineageTag: 7ac0e900-3352-5507-a915-dffbf55e151e
+
+	/// Positive means the model beats always guessing the average
+	measure 'Change vs baseline' = DIVIDE([Baseline error (bpm)] - [Model error (bpm)], [Baseline error (bpm)])
+		formatString: +0%;-0%;0%
+		lineageTag: 0c5e5035-1768-5147-805b-a4ec29e814bb
+
+	column 'Model MAE'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 16cda42a-6e2a-589c-bc11-d80e75738724
+		summarizeBy: none
+		sourceColumn: Model MAE
+
+		annotation SummarizationSetBy = User
+
+	column 'Baseline MAE'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 7c4e476c-c251-5d05-81c8-c84b3c73aa59
+		summarizeBy: none
+		sourceColumn: Baseline MAE
+
+		annotation SummarizationSetBy = User
+
+	partition 'Model metrics' = m
+		mode: import
+		source =
+				let
+				    File = try Binary.Buffer(File.Contents(DataFolder & "model_metrics.json")) otherwise null,
+				    Rows = if File = null
+				        then {}
+				        else let Metrics = Json.Document(File) in {{Metrics[model_mae], Metrics[base_mae]}},
+				    Result = #table(type table [Model MAE = number, Baseline MAE = number], Rows)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

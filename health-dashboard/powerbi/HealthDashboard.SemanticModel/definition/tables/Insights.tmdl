@@ -1,0 +1,37 @@
+/// Sentences written by insights.py
+table Insights
+	lineageTag: 5da115ae-2729-5821-9dcb-9b781155ad0c
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 241b1ecf-af38-58e0-b090-3611ed5505e3
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	column Insight
+		dataType: string
+		lineageTag: fa029115-f77a-5379-9eac-2bca737db078
+		summarizeBy: none
+		sourceColumn: Insight
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	partition Insights = m
+		mode: import
+		source =
+				let
+				    File = try Binary.Buffer(File.Contents(DataFolder & "insights.md")) otherwise null,
+				    Lines = if File = null then {} else Lines.FromBinary(File, null, null, 65001),
+				    Bullets = List.Select(Lines, each Text.StartsWith(_, "- ")),
+				    Clean = List.Transform(Bullets, each Text.Replace(Text.Middle(_, 2), "**", "")),
+				    Result = #table(type table [Order = Int64.Type, Insight = text], List.Zip({List.Positions(Clean), Clean}))
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

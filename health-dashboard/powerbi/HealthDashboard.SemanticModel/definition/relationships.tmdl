@@ -1,0 +1,4 @@
+relationship 27d7bf51-b9e4-5a24-ba41-dd5043fadf12
+	fromColumn: Predictions.Date
+	toColumn: Daily.Date
+

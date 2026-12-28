@@ -1,0 +1,23 @@
+/// Slicer values for the personal goal
+table 'Exercise goal'
+	lineageTag: 407ce77b-2fe2-56e6-b1ff-7ef3495e4535
+
+	column Minutes
+		dataType: double
+		formatString: 0
+		lineageTag: 275fb203-fbf3-5b44-8e32-d8e853d0409f
+		summarizeBy: none
+		sourceColumn: Minutes
+
+		annotation SummarizationSetBy = User
+
+	partition 'Exercise goal' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Minutes = number], List.Transform(List.Numbers(0, 19, 5), each {_}))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

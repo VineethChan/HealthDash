@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "Daily", "Predictions", "Model metrics", "Insights", "Watch gaps", "Sleep goal", "Steps goal", "Exercise goal"]
+
+ref table Daily
+ref table Predictions
+ref table 'Model metrics'
+ref table Insights
+ref table 'Watch gaps'
+ref table 'Sleep goal'
+ref table 'Steps goal'
+ref table 'Exercise goal'
+
