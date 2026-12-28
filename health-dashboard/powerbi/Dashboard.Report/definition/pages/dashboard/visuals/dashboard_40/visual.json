@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "dashboard_40",
   "position": {
-    "x": 858,
-    "y": 2188,
+    "x": 380,
+    "y": 1820,
     "z": 40000,
     "height": 300,
     "width": 462,
     "tabOrder": 40000
   },
   "visual": {
-    "visualType": "columnChart",
+    "visualType": "lineChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,11 +23,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Weekday"
+                  "Property": "Month"
                 }
               },
-              "queryRef": "Daily.Weekday",
-              "nativeQueryRef": "Weekday",
+              "queryRef": "Daily.Month",
+              "nativeQueryRef": "Month",
               "active": true
             }
           ]
@@ -42,11 +42,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Pair 2 Sleep"
+                  "Property": "Pair 1 Sleep"
                 }
               },
-              "queryRef": "Daily.Pair 2 Sleep",
-              "nativeQueryRef": "Pair 2 Sleep"
+              "queryRef": "Daily.Pair 1 Sleep",
+              "nativeQueryRef": "Pair 1 Sleep"
             },
             {
               "field": {
@@ -56,11 +56,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Pair 2 Steps"
+                  "Property": "Pair 1 Steps"
                 }
               },
-              "queryRef": "Daily.Pair 2 Steps",
-              "nativeQueryRef": "Pair 2 Steps"
+              "queryRef": "Daily.Pair 1 Steps",
+              "nativeQueryRef": "Pair 1 Steps"
             }
           ]
         }
@@ -75,7 +75,7 @@
                     "Entity": "Daily"
                   }
                 },
-                "Property": "Weekday"
+                "Property": "Month"
               }
             },
             "direction": "Ascending"
@@ -101,7 +101,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Pair 2 Sleep"
+            "metadata": "Daily.Pair 1 Sleep"
           }
         },
         {
@@ -119,7 +119,93 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Pair 2 Steps"
+            "metadata": "Daily.Pair 1 Steps"
+          }
+        }
+      ],
+      "lineStyles": [
+        {
+          "properties": {
+            "strokeShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "markerSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            },
+            "markerShape": {
+              "expr": {
+                "Literal": {
+                  "Value": "'circle'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Daily.Pair 1 Sleep"
+          }
+        },
+        {
+          "properties": {
+            "strokeShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "markerSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            },
+            "markerShape": {
+              "expr": {
+                "Literal": {
+                  "Value": "'circle'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Daily.Pair 1 Steps"
           }
         }
       ],
@@ -145,6 +231,20 @@
               }
             },
             "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "gridlineShow": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -215,19 +315,6 @@
             }
           }
         }
-      ],
-      "labels": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
       ]
     },
     "visualContainerObjects": {
@@ -249,7 +336,7 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Weekday 2 title"
+                  "Property": "Month 1 title"
                 }
               }
             },

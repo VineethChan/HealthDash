@@ -83,11 +83,9 @@ def generate_insights(df, goals=None, window=30):
         if abs(delta) < 1:
             lines.append(f"Your resting heart rate has held steady around **{last:.0f} bpm**.")
         else:
-            trend = "down" if delta < 0 else "up"
-            note = "a positive sign" if delta < 0 else "worth keeping an eye on"
             lines.append(
-                f"Your resting heart rate is trending **{trend}** "
-                f"({delta:+.0f} bpm over the period, now ~{last:.0f} bpm), {note}."
+                f"Your resting heart rate is about **{last:.0f} bpm**, "
+                f"{'down' if delta < 0 else 'up'} {abs(delta):.0f} bpm from your earliest readings."
             )
 
     # 4. Weekday vs. weekend activity pattern
@@ -99,7 +97,7 @@ def generate_insights(df, goals=None, window=30):
             hi, lo = (we, wk) if we > wk else (wk, we)
             lines.append(
                 f"You're most active on **{more}**, averaging {hi:,.0f} steps "
-                f"vs. {lo:,.0f} on {'weekdays' if more == 'weekends' else 'weekends'}."
+                f"a day compared with {lo:,.0f} on {'weekdays' if more == 'weekends' else 'weekends'}."
             )
 
     return lines

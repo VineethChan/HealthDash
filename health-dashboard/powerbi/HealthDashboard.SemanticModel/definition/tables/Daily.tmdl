@@ -405,7 +405,7 @@ table Daily
 	measure 'KPI 1 gap text' =
 			VAR Gap = [KPI 1 gap]
 			RETURN
-			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, IF([KPI 1 title] = "Avg steps", "+#,0;-#,0;0", "+#,0.0;-#,0.0;0.0")) & " vs goal")
 		isHidden
 		displayFolder: Layout
 		lineageTag: 0c20fa21-e5ca-5548-943d-64a1c9811d84
@@ -454,7 +454,7 @@ table Daily
 	measure 'KPI 2 gap text' =
 			VAR Gap = [KPI 2 gap]
 			RETURN
-			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, IF([KPI 2 title] = "Avg steps", "+#,0;-#,0;0", "+#,0.0;-#,0.0;0.0")) & " vs goal")
 		isHidden
 		displayFolder: Layout
 		lineageTag: 40c709bd-09ee-536a-875c-72fb78a6cd0a
@@ -503,7 +503,7 @@ table Daily
 	measure 'KPI 3 gap text' =
 			VAR Gap = [KPI 3 gap]
 			RETURN
-			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, IF([KPI 3 title] = "Avg steps", "+#,0;-#,0;0", "+#,0.0;-#,0.0;0.0")) & " vs goal")
 		isHidden
 		displayFolder: Layout
 		lineageTag: 98b0bc19-411b-519a-b892-2ff8fe4db05a
@@ -552,7 +552,7 @@ table Daily
 	measure 'KPI 4 gap text' =
 			VAR Gap = [KPI 4 gap]
 			RETURN
-			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, "+#,0.0;-#,0.0;0.0") & " vs goal")
+			    IF(ISBLANK(Gap), " ", IF(Gap >= 0, UNICHAR(8593), UNICHAR(8595)) & " " & FORMAT(Gap, IF([KPI 4 title] = "Avg steps", "+#,0;-#,0;0", "+#,0.0;-#,0.0;0.0")) & " vs goal")
 		isHidden
 		displayFolder: Layout
 		lineageTag: ddeaf2b2-ffda-5331-bbcb-38c3ec8dcd2c
@@ -1004,9 +1004,8 @@ table Daily
 		displayFolder: Layout
 		lineageTag: ba3c3169-7d9e-5bb2-8fc3-ab816d9157b7
 
-	measure 'Missing data message' =
-			VAR EmptyStats =
-			    CONCATENATEX(
+	measure 'Stats without data' =
+			CONCATENATEX(
 			        FILTER({
 			            (1, "sleep", [Sleep has data]),
 			            (2, "steps", [Steps has data]),
@@ -1016,8 +1015,12 @@ table Daily
 			        }, NOT [Value3]),
 			        [Value2], ", ", [Value1], ASC
 			    )
-			VAR NotRecent =
-			    CONCATENATEX(
+		isHidden
+		displayFolder: Messages
+		lineageTag: 086d940b-3fea-5b9c-95cb-f782a7417d45
+
+	measure 'Stats without recent data' =
+			CONCATENATEX(
 			        FILTER({
 			            (1, "sleep", [Sleep has data] && NOT [Sleep has recent data]),
 			            (2, "steps", [Steps has data] && NOT [Steps has recent data]),
@@ -1026,40 +1029,77 @@ table Daily
 			        }, [Value3]),
 			        [Value2], ", ", [Value1], ASC
 			    )
-			RETURN
-			    IF(
-			        EmptyStats = "" && NotRecent = "",
-			        "Every stat has data in this date range.",
-			        IF(EmptyStats <> "", "No data in this date range: " & EmptyStats & ". ", "")
-			            & IF(NotRecent <> "", "No data in the last 30 days of this range: " & NotRecent & ". ", "")
-			            & "Anything without data is shown last."
-			    )
+		isHidden
 		displayFolder: Messages
-		lineageTag: 2e511002-08cf-5082-8403-6f99a59fe52f
+		lineageTag: aa31224a-e5d1-5722-a156-e878d6802cc7
+
+	measure 'Missing data message 1' =
+			IF(
+			    [Stats without data] <> "",
+			    "No data in this date range: " & [Stats without data] & ".",
+			    IF(
+			        [Stats without recent data] <> "",
+			        "No data in the last 30 days of this range: " & [Stats without recent data] & ".",
+			        "Every stat has data in this date range."
+			    )
+			)
+		displayFolder: Messages
+		lineageTag: eab0f686-3136-52bb-a285-d43d8cfeea1f
+
+	measure 'Missing data message 2' =
+			IF(
+			    [Stats without data] = "" && [Stats without recent data] = "",
+			    "If a stat has no data, it moves to the end and is listed here.",
+			    IF(
+			        [Stats without data] <> "" && [Stats without recent data] <> "",
+			        "No data in the last 30 days of this range: " & [Stats without recent data] & ". ",
+			        ""
+			    ) & "Anything without data is shown last."
+			)
+		displayFolder: Messages
+		lineageTag: a994ed1b-1ed8-50ef-bdd8-23ed90ce2f81
 
 	measure 'Completeness message' =
 			VAR NoData = COUNTROWS(FILTER('Daily', 'Daily'[No data])) + 0
 			VAR LowWear = COUNTROWS(FILTER('Daily', NOT 'Daily'[Watch worn])) + 0
 			VAR ByHand = COUNTROWS(FILTER('Daily', 'Daily'[Excluded])) + 0
 			RETURN
-			    "Data completeness in this range: " & FORMAT(NoData, "#,0") & " day(s) with no recorded data; "
-			        & FORMAT(LowWear, "#,0") & " low-wear day(s) (resting HR / HRV excluded); "
-			        & FORMAT(ByHand, "#,0") & " day(s) manually excluded. Wrong values? Edit corrections.csv and re-run the pipeline."
+			    "This range has " & FORMAT(NoData, "#,0") & " day" & IF(NoData = 1, "", "s") & " with no data, "
+			        & FORMAT(LowWear, "#,0") & " low-wear day" & IF(LowWear = 1, "", "s") & " (resting HR and HRV left out) and "
+			        & FORMAT(ByHand, "#,0") & " day" & IF(ByHand = 1, "", "s") & " excluded by hand."
 		displayFolder: Messages
 		lineageTag: b51417e5-0329-551f-b4a8-c76e7808c039
 
-	measure 'Estimates message' =
+	measure 'Estimates message 1' =
 			VAR EstimatedDays = COUNTROWS(FILTER('Daily', 'Daily'[Steps estimated])) + 0
+			RETURN
+			    IF(
+			        [Use estimates],
+			        "Step totals on " & FORMAT(EstimatedDays, "#,0") & " day" & IF(EstimatedDays = 1, "", "s") & " in this range include an estimate for hours the watch was off.",
+			        "Estimates are off. Steps, exercise and resting heart rate show recorded values only."
+			    )
+		displayFolder: Messages
+		lineageTag: 9e6dfd5e-946c-564a-ae23-0cad22f8f964
+
+	measure 'Estimates message 2' =
 			VAR LittleWear = COUNTROWS(FILTER('Daily', 'Daily'[Wear hours] < 4)) + 0
 			RETURN
 			    IF(
 			        [Use estimates],
-			        "Step totals on " & FORMAT(EstimatedDays, "#,0") & " day(s) in this range include an estimate for hours the watch was off. "
-			            & FORMAT(LittleWear, "#,0") & " day(s) with under 4 hours of wear are left as recorded, so their totals may still be low. The estimate assumes you were about as active with the watch off as you usually are with it on.",
-			        "Estimates are off. Steps, exercise and resting heart rate show recorded values only."
+			        FORMAT(LittleWear, "#,0") & " day" & IF(LittleWear = 1, "", "s") & " with under 4 hours of wear " & IF(LittleWear = 1, "is", "are") & " left as recorded, so the totals may still be low.",
+			        "To fill in days with at least 4 hours of wear, choose With estimates under Watch gaps."
 			    )
 		displayFolder: Messages
-		lineageTag: 218df0df-9de2-59bb-b6bf-c6ce1f394f3f
+		lineageTag: 37060e0d-9e27-5019-9452-827facb193ef
+
+	measure 'Estimates message 3' =
+			IF(
+			    [Use estimates],
+			    "The estimate assumes you were about as active with the watch off as you usually are with it on.",
+			    "Sleep and weight are never estimated."
+			)
+		displayFolder: Messages
+		lineageTag: b0d38bd9-c64e-52e6-a3e4-8c39ddf0a14b
 
 	column Date
 		dataType: dateTime

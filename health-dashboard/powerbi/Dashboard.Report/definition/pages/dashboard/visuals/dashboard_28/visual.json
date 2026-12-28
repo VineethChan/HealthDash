@@ -3,9 +3,9 @@
   "name": "dashboard_28",
   "position": {
     "x": 380,
-    "y": 860,
+    "y": 784,
     "z": 28000,
-    "height": 94,
+    "height": 42,
     "width": 940,
     "tabOrder": 28000
   },
@@ -23,11 +23,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Estimates message"
+                  "Property": "Completeness message"
                 }
               },
-              "queryRef": "Daily.Estimates message",
-              "nativeQueryRef": "Estimates message"
+              "queryRef": "Daily.Completeness message",
+              "nativeQueryRef": "Completeness message"
             }
           ]
         }
@@ -61,7 +61,7 @@
             "textWrap": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -159,7 +159,41 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "10L"
+                  "Value": "0L"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "fillCustom": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fillColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EDF5FF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }

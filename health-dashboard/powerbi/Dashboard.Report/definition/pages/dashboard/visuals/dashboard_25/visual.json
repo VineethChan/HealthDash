@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "dashboard_25",
   "position": {
-    "x": 698,
-    "y": 684,
+    "x": 380,
+    "y": 682,
     "z": 25000,
     "height": 96,
     "width": 304,
@@ -23,11 +23,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Goal 2 value"
+                  "Property": "Goal 1 value"
                 }
               },
-              "queryRef": "Daily.Goal 2 value",
-              "nativeQueryRef": "Goal 2 value"
+              "queryRef": "Daily.Goal 1 value",
+              "nativeQueryRef": "Goal 1 value"
             }
           ]
         }
@@ -189,7 +189,7 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Goal 2 title"
+                  "Property": "Goal 1 title"
                 }
               }
             },

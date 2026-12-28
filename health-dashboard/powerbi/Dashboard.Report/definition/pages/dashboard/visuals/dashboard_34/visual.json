@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "dashboard_34",
   "position": {
-    "x": 858,
-    "y": 1404,
+    "x": 380,
+    "y": 1052,
     "z": 34000,
     "height": 340,
     "width": 462,
@@ -42,11 +42,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Steps daily with estimate"
+                  "Property": "Trend 1 Steps daily with estimate"
                 }
               },
-              "queryRef": "Daily.Trend 4 Steps daily with estimate",
-              "nativeQueryRef": "Trend 4 Steps daily with estimate"
+              "queryRef": "Daily.Trend 1 Steps daily with estimate",
+              "nativeQueryRef": "Trend 1 Steps daily with estimate"
             },
             {
               "field": {
@@ -56,11 +56,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Resting HR daily with estimate"
+                  "Property": "Trend 1 Resting HR daily with estimate"
                 }
               },
-              "queryRef": "Daily.Trend 4 Resting HR daily with estimate",
-              "nativeQueryRef": "Trend 4 Resting HR daily with estimate"
+              "queryRef": "Daily.Trend 1 Resting HR daily with estimate",
+              "nativeQueryRef": "Trend 1 Resting HR daily with estimate"
             },
             {
               "field": {
@@ -70,11 +70,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Sleep daily"
+                  "Property": "Trend 1 Sleep daily"
                 }
               },
-              "queryRef": "Daily.Trend 4 Sleep daily",
-              "nativeQueryRef": "Trend 4 Sleep daily"
+              "queryRef": "Daily.Trend 1 Sleep daily",
+              "nativeQueryRef": "Trend 1 Sleep daily"
             },
             {
               "field": {
@@ -84,11 +84,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Steps daily"
+                  "Property": "Trend 1 Steps daily"
                 }
               },
-              "queryRef": "Daily.Trend 4 Steps daily",
-              "nativeQueryRef": "Trend 4 Steps daily"
+              "queryRef": "Daily.Trend 1 Steps daily",
+              "nativeQueryRef": "Trend 1 Steps daily"
             },
             {
               "field": {
@@ -98,11 +98,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Resting HR daily"
+                  "Property": "Trend 1 Resting HR daily"
                 }
               },
-              "queryRef": "Daily.Trend 4 Resting HR daily",
-              "nativeQueryRef": "Trend 4 Resting HR daily"
+              "queryRef": "Daily.Trend 1 Resting HR daily",
+              "nativeQueryRef": "Trend 1 Resting HR daily"
             },
             {
               "field": {
@@ -112,11 +112,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Weight daily"
+                  "Property": "Trend 1 Weight daily"
                 }
               },
-              "queryRef": "Daily.Trend 4 Weight daily",
-              "nativeQueryRef": "Trend 4 Weight daily"
+              "queryRef": "Daily.Trend 1 Weight daily",
+              "nativeQueryRef": "Trend 1 Weight daily"
             },
             {
               "field": {
@@ -126,11 +126,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Sleep 30-day avg"
+                  "Property": "Trend 1 Sleep 30-day avg"
                 }
               },
-              "queryRef": "Daily.Trend 4 Sleep 30-day avg",
-              "nativeQueryRef": "Trend 4 Sleep 30-day avg"
+              "queryRef": "Daily.Trend 1 Sleep 30-day avg",
+              "nativeQueryRef": "Trend 1 Sleep 30-day avg"
             },
             {
               "field": {
@@ -140,11 +140,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Steps 30-day avg"
+                  "Property": "Trend 1 Steps 30-day avg"
                 }
               },
-              "queryRef": "Daily.Trend 4 Steps 30-day avg",
-              "nativeQueryRef": "Trend 4 Steps 30-day avg"
+              "queryRef": "Daily.Trend 1 Steps 30-day avg",
+              "nativeQueryRef": "Trend 1 Steps 30-day avg"
             },
             {
               "field": {
@@ -154,11 +154,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Resting HR 30-day avg"
+                  "Property": "Trend 1 Resting HR 30-day avg"
                 }
               },
-              "queryRef": "Daily.Trend 4 Resting HR 30-day avg",
-              "nativeQueryRef": "Trend 4 Resting HR 30-day avg"
+              "queryRef": "Daily.Trend 1 Resting HR 30-day avg",
+              "nativeQueryRef": "Trend 1 Resting HR 30-day avg"
             },
             {
               "field": {
@@ -168,11 +168,11 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 Weight 30-day avg"
+                  "Property": "Trend 1 Weight 30-day avg"
                 }
               },
-              "queryRef": "Daily.Trend 4 Weight 30-day avg",
-              "nativeQueryRef": "Trend 4 Weight 30-day avg"
+              "queryRef": "Daily.Trend 1 Weight 30-day avg",
+              "nativeQueryRef": "Trend 1 Weight 30-day avg"
             }
           ]
         }
@@ -213,7 +213,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Steps daily with estimate"
+            "metadata": "Daily.Trend 1 Steps daily with estimate"
           }
         },
         {
@@ -231,7 +231,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Resting HR daily with estimate"
+            "metadata": "Daily.Trend 1 Resting HR daily with estimate"
           }
         },
         {
@@ -249,7 +249,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Sleep daily"
+            "metadata": "Daily.Trend 1 Sleep daily"
           }
         },
         {
@@ -267,7 +267,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Steps daily"
+            "metadata": "Daily.Trend 1 Steps daily"
           }
         },
         {
@@ -285,7 +285,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Resting HR daily"
+            "metadata": "Daily.Trend 1 Resting HR daily"
           }
         },
         {
@@ -303,7 +303,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Weight daily"
+            "metadata": "Daily.Trend 1 Weight daily"
           }
         },
         {
@@ -321,7 +321,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Sleep 30-day avg"
+            "metadata": "Daily.Trend 1 Sleep 30-day avg"
           }
         },
         {
@@ -339,7 +339,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Steps 30-day avg"
+            "metadata": "Daily.Trend 1 Steps 30-day avg"
           }
         },
         {
@@ -357,7 +357,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Resting HR 30-day avg"
+            "metadata": "Daily.Trend 1 Resting HR 30-day avg"
           }
         },
         {
@@ -375,7 +375,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Weight 30-day avg"
+            "metadata": "Daily.Trend 1 Weight 30-day avg"
           }
         }
       ],
@@ -412,7 +412,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Steps daily with estimate"
+            "metadata": "Daily.Trend 1 Steps daily with estimate"
           }
         },
         {
@@ -447,7 +447,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Resting HR daily with estimate"
+            "metadata": "Daily.Trend 1 Resting HR daily with estimate"
           }
         },
         {
@@ -482,7 +482,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Sleep daily"
+            "metadata": "Daily.Trend 1 Sleep daily"
           }
         },
         {
@@ -517,7 +517,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Steps daily"
+            "metadata": "Daily.Trend 1 Steps daily"
           }
         },
         {
@@ -552,7 +552,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Resting HR daily"
+            "metadata": "Daily.Trend 1 Resting HR daily"
           }
         },
         {
@@ -587,7 +587,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Weight daily"
+            "metadata": "Daily.Trend 1 Weight daily"
           }
         },
         {
@@ -615,7 +615,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Sleep 30-day avg"
+            "metadata": "Daily.Trend 1 Sleep 30-day avg"
           }
         },
         {
@@ -643,7 +643,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Steps 30-day avg"
+            "metadata": "Daily.Trend 1 Steps 30-day avg"
           }
         },
         {
@@ -671,7 +671,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Resting HR 30-day avg"
+            "metadata": "Daily.Trend 1 Resting HR 30-day avg"
           }
         },
         {
@@ -699,7 +699,7 @@
             }
           },
           "selector": {
-            "metadata": "Daily.Trend 4 Weight 30-day avg"
+            "metadata": "Daily.Trend 1 Weight 30-day avg"
           }
         }
       ],
@@ -830,7 +830,7 @@
                       "Entity": "Daily"
                     }
                   },
-                  "Property": "Trend 4 title"
+                  "Property": "Trend 1 title"
                 }
               }
             },

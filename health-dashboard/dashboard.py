@@ -49,8 +49,12 @@ def metric_card(col, label, value, unit, goal=None):
     delta = None
     if goal:
         gap = value - goal
-        delta = f"{gap:+,.1f} vs goal"
+        delta = f"{gap:+,.0f} vs goal" if goal >= 1000 else f"{gap:+,.1f} vs goal"
     col.metric(label, display, delta)
+
+
+def days(n, kind=""):
+    return f"{n:,} {kind}day{'' if n == 1 else 's'}"
 
 
 def data_first(items, has_data):
@@ -218,23 +222,23 @@ non_wear = int((~view["watch_worn"]).sum()) if "watch_worn" in view.columns else
 excluded = int(view["excluded"].sum()) if "excluded" in view.columns else 0
 notes = []
 if gap_days:
-    notes.append(f"{gap_days} day(s) with no recorded data")
+    notes.append(f"{days(gap_days)} with no data")
 if non_wear:
-    notes.append(f"{non_wear} low-wear day(s) (resting HR / HRV excluded)")
+    notes.append(f"{days(non_wear, 'low-wear ')} (resting HR and HRV left out)")
 if excluded:
-    notes.append(f"{excluded} day(s) manually excluded")
+    notes.append(f"{days(excluded)} excluded by hand")
 if notes:
-    st.info("Data completeness in this range: " + "; ".join(notes) +
-            ". Wrong values? Edit **corrections.csv** and re-run the pipeline.")
+    st.info("This range has " + ", ".join(notes) +
+            ". Wrong values? Edit **corrections.csv** and run the pipeline again.")
 
 if show_est:
     n_est = int(view["steps_is_estimated"].sum())
     recent_est = int(recent["steps_is_estimated"].sum())
     too_little = int((view["wear_hours"].fillna(0) < 4).sum())
-    st.info(f"Step totals on {n_est} day(s) in this range include an estimate for hours the "
+    st.info(f"Step totals on {days(n_est)} in this range include an estimate for hours the "
             f"watch was off ({recent_est} of the {len(recent)} days in the averages above). "
-            f"{too_little} day(s) with under 4 hours of wear are left as recorded, so their "
-            "totals may still be low. The estimate assumes you were about as active with the "
+            f"{days(too_little)} with under 4 hours of wear {'is' if too_little == 1 else 'are'} "
+            "left as recorded, so the totals may still be low. The estimate assumes you were about as active with the "
             "watch off as you usually are with it on.")
     if os.path.exists(GAP_METRICS):
         with open(GAP_METRICS) as f:
