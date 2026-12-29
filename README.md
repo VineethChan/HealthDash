@@ -137,6 +137,10 @@ Your export can include years of health records and maps of where you've exercis
 
 Still stuck? Open the **Issues** tab at the top of this GitHub page and describe what happened. Include the error message, but leave out any health data.
 
+## How it started
+
+I started this project a long time ago, and back then it was only a Power BI report. I kept adding to it, and it eventually grew into what's here now: a dashboard that runs in the browser on Mac or Windows, sample data to try it with, estimates for the hours my watch was off, and a model that predicts resting heart rate. The Power BI report is still here too.
+
 ## More details
 
 The [technical README](health-dashboard/README.md) covers the files, the SQL database, how missing data is handled, the prediction model and its accuracy.
